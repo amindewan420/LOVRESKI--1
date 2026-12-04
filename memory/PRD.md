@@ -197,3 +197,8 @@ Currently on Emergent (React + FastAPI + MongoDB). For amvera.cloud deployment, 
 - lib/sound.js WebAudio synthesized tones (incoming/outgoing/match), setSinkId output picker, Test sound; SoundManager opens WS only when sound on; chat header mute button; micEnabled gates the existing voice recorder
 - Timeweb console errors (jivosite CSP, sentry 403, /api/v2/vpcs, /api/v1/accounts avatar) are from Timeweb control panel, not app
 - 2026-06: Custom ringtones (chime/bubble/bell/ping/harp) for incoming messages, preferences.ringtone, preview on tap
+
+## 2026-06 Video calls
+- backend/routers/calls.py: privacy (GET/PATCH /api/calls/privacy), /api/calls/ice-servers (Metered TURN via METERED_DOMAIN+METERED_API_KEY, STUN fallback), start/accept/decline/end/active, billing 2 coins per started minute charged to caller from accept (asyncio loop, ends on insufficient coins or >30s offline), WS call_signal relay, admin /api/admin/calls(+/{id}) logs; messages sent during call tagged call_id
+- frontend: context/CallContext.jsx, lib/rtc.js (perfect negotiation, ICE restart, adaptive scaleResolutionDownBy), components/lovreski/call/* (CallWindow docked/pip/full, drag/resize/zoom-crop, controls, preflight, incoming, coin dialogs, report), Settings CallPrivacySettings, Admin CallsTab
+- Pending: user to add METERED_DOMAIN / METERED_API_KEY for TURN relay

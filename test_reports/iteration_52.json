@@ -1,0 +1,47 @@
+{
+  "summary": "Video calls (iter52) tested end-to-end. Backend: 9/9 pytest flows passed (long-running: ring timeout 45s→missed, 2nd-minute billing at ~65s, mid-call insufficient_coins, network end when no WS ~40s, privacy matrix, busy 409, 402, admin logs + in-call messages with call_id). Frontend (two Chromium contexts with fake media, 390x844): real P2P call connected via STUN, remote video playing both ways, docked layout + spacer, chat from both sides during call, fullscreen/pip/drag/resize/zoom/pan/crop/expand, mute, camera off → remote 'Камера выключена' placeholder, switch camera, report dialog → 'video_call: inappropriate' stored, end for both, coins dialog → /premium, mid-call insufficient dialog, Settings privacy section, Admin 'Video Calls' tab with totals and in-call messages. Found and FIXED one CRITICAL crash (ChatRoomPage). Remaining: stale i18n closure in WS call_ended toasts (raw keys shown), callee video not delivered when caller has hide_video on, callee shown 'Buy coins' dialog on caller's insufficient coins.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "_billing_loop / _finish", "issue": "close_stale_calls on startup ends every live call (backend --reload restarts on ANY file change in /app/backend incl. tests) without notifying clients over WS and without setting duration_s; acceptable but clients keep a dead call window until ICE fails (20s)."},
+      {"endpoint": "_billing_loop", "issue": "Billing continues while one side is offline (up to 30s grace) — caller can be charged a minute while peer is disconnected. Product decision; flagging."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ChatRoomPage", "issue": "CRASH on every chat open: `activeCall?.peer?.user_id === other?.user_id && ... && activeCall.status` → undefined===undefined is true while no call and `other` not loaded → TypeError 'Cannot read properties of null (reading status)' – whole chat page blank. FIXED by tester (guard `activeCall && other && ...`).", "selector": "[data-testid=call-dock-spacer]", "priority": "CRITICAL (fixed)"},
+      {"component": "CallContext WS onEvent (call_ended/declined/missed toasts)", "issue": "Side that receives the call_ended WS event sees raw i18n keys: toast 'call.ended' with action 'call.report' (confirmed on both callee and caller when the OTHER side hangs up). Cause: socket useEffect deps [user?.user_id] captures `t` from the first render before translations load. Same affects call.declined / call.no_answer / call.missed toasts. Fix: keep t in a ref (tRef.current = t) and use tRef.current inside onEvent.", "selector": "[data-sonner-toast]", "priority": "HIGH"},
+      {"component": "rtc.js createPeer / caller hide_video", "issue": "When caller has hide_video=true, the caller's offer contains only an audio m-line, so the callee's camera never reaches the caller (verified: caller's remote stream tracks=['audio'] only, placeholder shown although callee camera on). Fix: when the local stream has no video track add pc.addTransceiver('video', {direction:'recvonly'}) before creating the offer (or implement onnegotiationneeded). Same issue for the callee hiding video is fine (caller offers video).", "selector": "[data-testid=call-remote-placeholder]", "priority": "HIGH"},
+      {"component": "CallLayer CoinNotice", "issue": "On mid-call insufficient coins the CALLEE (who doesn't pay) also gets the 'Звонок завершён: недостаточно монет' dialog with 'Купить монеты'. Should show only to caller; callee should get a plain 'call ended' toast.", "selector": "[data-testid=call-coins-dialog]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Coins balance during call", "issue": "Header coin badge in chat (e.g. 248) is not updated after call_billed (call window shows 246) until call ends/refresh.", "affected_selectors": ["[data-testid=call-cost]"]}
+    ],
+    "design_issues": [
+      {"screen": "Settings → Приватность видеозвонков", "issues": ["'Only one person' uses a native <select> instead of shadcn Select", "Choosing 'Только один человек' without picking a person only changes local state (server still old value) — no hint that selection is required"]},
+      {"screen": "PIP away from peer chat", "issues": ["[call-expand] in PIP while not on the peer's chat does nothing (layout forced back to pip); consider navigating to /chats/<peer> or switching to full"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_video_calls_iter52.py", "/app/test_reports/pytest/pytest_iter52_calls.xml", "/app/test_reports/pytest/pytest_iter52_calls_b.xml"],
+  "action_items": [
+    "Fix stale `t` closure in CallContext socket onEvent (raw keys 'call.ended'/'call.report' in toasts)",
+    "Add recvonly video transceiver when local stream has no video (caller hide_video) so callee video is received",
+    "Show insufficient-coins dialog only to the caller; callee gets a normal ended toast",
+    "Refresh user coins (AuthContext) on call_billed so header balance matches",
+    "Optional: check coins (GET /calls/start precheck or user.coins) before asking camera permission in confirmCall"
+  ],
+  "critical_code_review_comments": [
+    "ChatRoomPage line ~424 null-deref crash (fixed by tester) — please review similar `a?.x === b?.x && a.y` patterns",
+    "CallContext socket effect captures startPeer/onSignal/hangup/t from first render; works for ref-based logic but `t` is stale",
+    "rtc.js has no onnegotiationneeded; switching from voice-only to video mid-call is impossible",
+    "close_stale_calls runs on every hot reload and does not notify clients",
+    "CallsTab expand button has no data-testid (row has admin-call-<id>)"
+  ],
+  "updated_files": ["/app/frontend/src/pages/ChatRoomPage.jsx", "/app/backend/tests/test_video_calls_iter52.py"],
+  "success_rate": {"backend": "100% (9/9)", "frontend": "~85% (all flows work; 3 functional bugs + 1 crash fixed)"},
+  "seed_data_creation": "Test calls left in db.calls (~20 records Алекс→Мария, needed as logs) and coin_spends rows. TEST messages and the test report were deleted by id; coins of match_a (248), match_b (342), testuser1 (504) and call_privacy (unset) restored.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run call tests serially: `pytest tests/test_video_calls_iter52.py -n 0` (takes ~5 min; run detached with setsid nohup — bash 120s timeout kills it). Editing files under /app/backend restarts backend and closes live calls. For UI call tests launch a second Chromium via page.context.browser.browser_type.launch(args=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']) with two contexts, login through UI ([input-email]/[input-password]/[submit-auth]). Use client-side navigation (history.pushState + popstate) — page.goto/back reloads the page and the app ends the call on reload. match_a=user_4a6c98d1eb2b, match_b=user_3e49e86330a7, testuser1=user_456842c460d5. Sending a chat message costs 1 coin.",
+  "rca of the issue": "Chat crash: optional chaining yields undefined on both sides of === when no call & peer not loaded, so the && chain reaches `activeCall.status` on null. Raw i18n toasts: useEffect([user_id]) closure keeps initial `t`. Missing callee video: offer generated by a peer with only an audio track has no video m-line and no renegotiation path."
+}

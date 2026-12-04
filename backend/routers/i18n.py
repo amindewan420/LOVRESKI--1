@@ -58,7 +58,7 @@ I18N_EN_OVERRIDES.update({
     "callp.who.one.hint": "Only the selected profile can call you",
     "callp.who.nobody": "Nobody",
     "callp.who.nobody.hint": "All video calls are restricted",
-    "callp.pick_person": "Choose a person…",
+    "callp.pick_person": "Choose a person…", "callp.pick_hint": "Choose a person to save this option",
     "call.start": "Video call",
     "call.calling": "Calling…",
     "call.connecting": "Connecting…",

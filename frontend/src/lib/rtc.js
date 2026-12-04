@@ -20,6 +20,8 @@ export function createPeer({ iceServers, stream, polite, sendSignal, onRemoteStr
   let closed = false;
 
   stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+  // Voice-only side must still be able to receive the other person's video.
+  if (!stream.getVideoTracks().length) pc.addTransceiver("video", { direction: "recvonly" });
   pc.ontrack = (e) => {
     if (!remote.getTracks().includes(e.track)) remote.addTrack(e.track);
     onRemoteStream?.(remote);

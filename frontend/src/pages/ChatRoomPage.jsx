@@ -104,6 +104,7 @@ export default function ChatRoomPage() {
   const ptx = useContentTx();
   const [soundPrefs, updateSound] = useSoundPrefs();
   const { call: activeCall, layout: callLayout, requestCall } = useCall();
+  useEffect(() => { if (activeCall?.coins != null) refreshStatus(); }, [activeCall?.coins]); // eslint-disable-line react-hooks/exhaustive-deps
   const langMeta = getLangMeta(lang);
 
   const [other, setOther] = useState(null);
@@ -421,7 +422,7 @@ export default function ChatRoomPage() {
   return (
     <div className="min-h-screen bg-white flex justify-center">
       <div className="w-full max-w-md bg-white flex flex-col relative" style={{ height: "100dvh" }}>
-        {activeCall?.peer?.user_id === other?.user_id && callLayout === "docked" && activeCall.status !== "incoming" && (
+        {activeCall && other && activeCall.peer?.user_id === other.user_id && callLayout === "docked" && activeCall.status !== "incoming" && (
           <div data-testid="call-dock-spacer" className="flex-shrink-0" style={{ height: `${CALL_DOCK_VH}dvh` }} />
         )}
         {/* Header */}

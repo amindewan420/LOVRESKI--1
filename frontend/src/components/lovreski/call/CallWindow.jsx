@@ -24,7 +24,7 @@ const useTicker = (startedAt) => {
 export const CallWindow = () => {
   const { t } = useI18n();
   const loc = useLocation();
-  const { call, layout, setLayout, localStream, remoteStream, camOff } = useCall();
+  const { call, layout, setLayout, localStream, remoteStream, camOff, expand } = useCall();
   const [box, setBox] = useState(() => ({ w: 170, h: 240, x: window.innerWidth - 186, y: 80 }));
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -111,7 +111,7 @@ export const CallWindow = () => {
           icon={mode === "full" ? Minimize2 : Maximize2} label={t(mode === "full" ? "call.minimize" : "call.fullscreen")} />
       </div>
 
-      <CallControls compact={compact} onExpand={() => setLayout("docked")} />
+      <CallControls compact={compact} onExpand={expand} />
 
       {compact && (
         <div data-testid="call-resize-handle" onPointerDown={(e) => { e.stopPropagation(); onPointerDown(e, "resize"); }}

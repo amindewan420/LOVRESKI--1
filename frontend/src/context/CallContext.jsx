@@ -15,7 +15,10 @@ const RECONNECT_LIMIT_MS = 20000;
 
 export function CallProvider({ children }) {
   const { user, refresh } = useAuth();
-  const { t } = useI18n();
+  const { t: tLive } = useI18n();
+  const tRef = useRef(tLive);
+  tRef.current = tLive;
+  const t = useCallback((k) => tRef.current(k), []);
   const nav = useNavigate();
   const [call, setCall] = useState(null);         // { call_id, role, peer, status, startedAt, remoteVideo }
   const [preflight, setPreflight] = useState(null); // peer awaiting permission confirmation
@@ -99,6 +102,7 @@ export function CallProvider({ children }) {
   const confirmCall = async () => {
     const peerUser = preflight;
     setPreflight(null);
+    if ((user?.coins ?? 0) < 2) return setNotice({ kind: "insufficient" });  // server re-checks
     const pv = await refreshPrivacy();
     try {
       await openMedia(!pv.hide_video);
@@ -222,14 +226,24 @@ export function CallProvider({ children }) {
         const peerUser = callRef.current?.peer;
         cleanup();
         const report = peerUser && { action: { label: t("call.report"), onClick: () => setReportTarget(peerUser) } };
-        if (d.reason === "insufficient_coins") setNotice({ kind: "ended_coins" });
+        if (d.reason === "insufficient_coins" && role === "caller") setNotice({ kind: "ended_coins" });
         else if (d.status === "declined" && role === "caller") toast(t("call.declined"));
         else if (d.status === "missed") toast(t(role === "caller" ? "call.no_answer" : "call.missed"));
-        else if (d.status === "ended") toast(t("call.ended").replace("{time}", fmtDuration(d.duration_s)), report);
+        else if (d.status === "ended" || d.reason === "insufficient_coins") toast(t("call.ended").replace("{time}", fmtDuration(d.duration_s)), report);
         refresh();
       }
     };
-    sock.current = createChatSocket({ onEvent });
+    // After a WS drop (e.g. server restart) make sure our call still exists server-side.
+    const onOpen = () => {
+      const c = callRef.current;
+      if (!c || c.status === "incoming") return;
+      api.get("/calls/active").then(({ data }) => {
+        if (callRef.current?.call_id === c.call_id && data.call?.call_id !== c.call_id) {
+          cleanup(); toast.error(t("call.ended_network")); refresh();
+        }
+      }).catch(() => {});
+    };
+    sock.current = createChatSocket({ onEvent, onOpen });
     // A reload drops the peer connection — close any call we were still part of.
     api.get("/calls/active").then(({ data }) => {
       if (data.call && !callRef.current) api.post(`/calls/${data.call.call_id}/end`, { reason: "network" }).catch(() => {});
@@ -241,7 +255,7 @@ export function CallProvider({ children }) {
   useEffect(() => () => cleanup(), [cleanup]);
 
   const value = {
-    call, preflight, notice, layout, reportTarget, setReportTarget, localStream, remoteStream, muted, camOff, privacy,
+    call, preflight, notice, layout, expand: () => { setLayout("docked"); if (callRef.current) nav(`/chats/${callRef.current.peer.user_id}`); }, reportTarget, setReportTarget, localStream, remoteStream, muted, camOff, privacy,
     setLayout, setPreflight, setNotice, requestCall, confirmCall, acceptCall, declineCall, hangup,
     toggleMute, toggleCam, switchCamera, refreshPrivacy,
   };

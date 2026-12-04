@@ -1221,7 +1221,7 @@ I18N_BASE_RU = {
     "callp.who.one.hint": "Звонить сможет только выбранный профиль",
     "callp.who.nobody": "Никто",
     "callp.who.nobody.hint": "Все видеозвонки ограничены",
-    "callp.pick_person": "Выберите человека…",
+    "callp.pick_person": "Выберите человека…", "callp.pick_hint": "Выберите человека, чтобы сохранить этот вариант",
     "call.start": "Видеозвонок",
     "call.calling": "Вызов…",
     "call.connecting": "Подключение…",

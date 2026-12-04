@@ -34,7 +34,7 @@ export const CallsTab = () => {
       {data.calls.length === 0 && <p className="text-center text-muted-foreground py-10">No calls yet</p>}
       {data.calls.map((c) => (
         <div key={c.call_id} data-testid={`admin-call-${c.call_id}`} className="p-3 rounded-2xl bg-card border border-border text-sm">
-          <button onClick={() => toggle(c.call_id)} className="w-full text-left">
+          <button data-testid={`admin-call-toggle-${c.call_id}`} onClick={() => toggle(c.call_id)} className="w-full text-left">
             <div className="flex justify-between gap-2">
               <span className="font-semibold truncate">{c.caller_name} → {c.callee_name}</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{c.status}{c.end_reason && c.end_reason !== c.status ? ` · ${c.end_reason}` : ""}</span>

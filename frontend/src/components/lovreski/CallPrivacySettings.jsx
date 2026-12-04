@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { VideoOff } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCall } from "@/context/CallContext";
@@ -49,12 +50,17 @@ export const CallPrivacySettings = () => {
           ))}
         </div>
         {p.who === "one" && (
-          <select data-testid="call-allowed-person" value={p.allowed_user_id || ""}
-            onChange={(e) => e.target.value && save({ who: "one", allowed_user_id: e.target.value })}
-            className="mt-2 w-full rounded-xl bg-muted px-3 py-2 text-sm outline-none no-translate">
-            <option value="">{t("callp.pick_person")}</option>
-            {people.map((u) => <option key={u.user_id} value={u.user_id}>{u.name}</option>)}
-          </select>
+          <div className="mt-2">
+            <Select value={p.allowed_user_id || undefined} onValueChange={(v) => save({ who: "one", allowed_user_id: v })}>
+              <SelectTrigger data-testid="call-allowed-person" className="rounded-xl no-translate">
+                <SelectValue placeholder={t("callp.pick_person")} />
+              </SelectTrigger>
+              <SelectContent>
+                {people.map((u) => <SelectItem key={u.user_id} value={u.user_id} data-testid={`call-allowed-${u.user_id}`} className="no-translate">{u.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            {!p.allowed_user_id && <p data-testid="call-allowed-hint" className="text-xs text-rose-600 mt-1">{t("callp.pick_hint")}</p>}
+          </div>
         )}
       </div>
     </div>

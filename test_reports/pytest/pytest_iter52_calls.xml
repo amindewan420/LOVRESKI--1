@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="9" time="92.010" timestamp="2026-12-04T20:45:11.752399+00:00" hostname="agent-env-5fe55e4d-341d-4857-b470-78293f60954c"><testcase classname="tests.test_video_calls_iter52.TestLifecycle" name="test_start_ringing_no_charge_and_busy" time="2.086" /><testcase classname="tests.test_video_calls_iter52.TestLifecycle" name="test_decline" time="0.146" /><testcase classname="tests.test_video_calls_iter52.TestLifecycle" name="test_insufficient_coins_402" time="0.055" /><testcase classname="tests.test_video_calls_iter52.TestLifecycle" name="test_accept_billing_chat_admin_and_second_minute" time="76.501"><failure message="AssertionError: assert 243 == (248 - 4)&#10; +  where 243 = coins('user_4a6c98d1eb2b')">tests/test_video_calls_iter52.py:158: in test_accept_billing_chat_admin_and_second_minute
+    assert coins(users["aid"]) == c0 - 4
+E   AssertionError: assert 243 == (248 - 4)
+E    +  where 243 = coins('user_4a6c98d1eb2b')</failure></testcase><testcase classname="tests.test_video_calls_iter52.TestLifecycle" name="test_mid_call_insufficient" time="12.171"><failure message="KeyError: 'call'">tests/test_video_calls_iter52.py:186: in test_mid_call_insufficient
+    cid = start(users["a"], users["bid"]).json()["call"]["call_id"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'call'</failure></testcase><testcase classname="tests.test_video_calls_iter52.TestLifecycle" name="test_network_end_when_nobody_connected" time="0.052"><failure message="KeyError: 'call'">tests/test_video_calls_iter52.py:200: in test_network_end_when_nobody_connected
+    cid = start(users["a"], users["bid"]).json()["call"]["call_id"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'call'</failure></testcase><testcase classname="tests.test_video_calls_iter52.TestLifecycle" name="test_ring_timeout_missed" time="0.045"><failure message="KeyError: 'call'">tests/test_video_calls_iter52.py:207: in test_ring_timeout_missed
+    cid = start(users["a"], users["bid"]).json()["call"]["call_id"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'call'</failure></testcase><testcase classname="tests.test_video_calls_iter52.TestPrivacy" name="test_privacy_rules" time="0.331"><failure message="assert 409 == 200&#10; +  where 409 = &lt;Response [409]&gt;.status_code&#10; +    where &lt;Response [409]&gt; = &lt;function TestPrivacy.test_privacy_rules.&lt;locals&gt;.try_call at 0xfdb8b6d20720&gt;(&lt;requests.sessions.Session object at 0xfdb8b86ea350&gt;)">tests/test_video_calls_iter52.py:227: in test_privacy_rules
+    assert try_call(a).status_code == 200
+E   assert 409 == 200
+E    +  where 409 = &lt;Response [409]&gt;.status_code
+E    +    where &lt;Response [409]&gt; = &lt;function TestPrivacy.test_privacy_rules.&lt;locals&gt;.try_call at 0xfdb8b6d20720&gt;(&lt;requests.sessions.Session object at 0xfdb8b86ea350&gt;)</failure></testcase><testcase classname="tests.test_video_calls_iter52.TestPrivacy" name="test_self_call_and_unknown" time="0.209" /></testsuite></testsuites>
