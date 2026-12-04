@@ -91,7 +91,7 @@ export default function ProfilePage() {
       // Refresh stats so completion% updates live after every edit
       try { const { data } = await api.get("/profile/me/stats"); setStats(data); } catch {}
     } catch (e) {
-      toast.error(e.response?.data?.detail || "Не удалось сохранить");
+      toast.error(e.response?.data?.detail || "Failed to save");
     }
   };
 
@@ -102,36 +102,36 @@ export default function ProfilePage() {
       delete payload.email; delete payload.user_id;
       await api.put("/profile", payload);
       await refresh();
-      toast.success("✅ Профиль обновлён!");
-    } catch (e) { toast.error(e.response?.data?.detail || "Ошибка"); }
+      toast.success("✅ Profile updated!");
+    } catch (e) { toast.error(e.response?.data?.detail || "Error"); }
   };
 
   // File → base64 upload (no size limit — server compresses)
   const [uploading, setUploading] = useState(false);
   const handleUpload = async (file) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return toast.error("Только изображения");
+    if (!file.type.startsWith("image/")) return toast.error("Images only");
     setUploading(true);
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        toast.info("Проверяем ваше фото...", { id: "verify" });
+        toast.info("Checking your photo...", { id: "verify" });
         await api.post("/profile/photo", { data_url: reader.result });
         toast.dismiss("verify");
         await refresh();
-        toast.success("Фото загружено ✓");
+        toast.success("Photo uploaded ✓");
       } catch (e) {
         toast.dismiss("verify");
-        toast.error(e.response?.data?.detail || "Ошибка загрузки");
+        toast.error(e.response?.data?.detail || "Upload error");
       } finally { setUploading(false); }
     };
-    reader.onerror = () => { setUploading(false); toast.dismiss("verify"); toast.error("Не удалось прочитать файл"); };
+    reader.onerror = () => { setUploading(false); toast.dismiss("verify"); toast.error("Failed to read file"); };
     reader.readAsDataURL(file);
   };
 
   const deletePhoto = async (idx) => {
-    try { await api.delete(`/profile/photo/${idx}`); await refresh(); toast.success("Фото удалено"); }
-    catch { toast.error("Ошибка"); }
+    try { await api.delete(`/profile/photo/${idx}`); await refresh(); toast.success("Photo deleted"); }
+    catch { toast.error("Error"); }
   };
 
   const reorderPhotos = async (from, to) => {
@@ -141,7 +141,7 @@ export default function ProfilePage() {
     next.splice(to, 0, moved);
     setForm((f) => ({ ...f, photos: next }));
     try { await api.put("/profile/photos", { photos: next }); await refresh(); }
-    catch { toast.error("Ошибка"); }
+    catch { toast.error("Error"); }
   };
 
   const toggleInterest = async (i) => {
@@ -149,7 +149,7 @@ export default function ProfilePage() {
     let next;
     if (cur.includes(i)) next = cur.filter((x) => x !== i);
     else if (cur.length < 10) next = [...cur, i];
-    else { toast.error("Максимум 10 интересов"); return; }
+    else { toast.error("Maximum 10 interests"); return; }
     setForm((f) => ({ ...f, interests: next }));
     await saveField({ interests: next });
   };
@@ -158,7 +158,7 @@ export default function ProfilePage() {
   const photos = form.photos || [];
   const age = new Date().getFullYear() - parseInt((user.dob || "2000-01-01").split("-")[0]);
   const popColor = stats.popularity === "high" ? "bg-emerald-500" : stats.popularity === "low" ? "bg-rose-500" : "bg-amber-500";
-  const popLabel = stats.popularity === "high" ? "Высокая" : stats.popularity === "low" ? "Низкая" : "Средняя";
+  const popLabel = stats.popularity === "high" ? "High" : stats.popularity === "low" ? "Low" : "Medium";
   const popPct = stats.popularity === "high" ? 90 : stats.popularity === "low" ? 25 : 60;
 
   // ────────── VIEW mode ──────────
@@ -166,9 +166,9 @@ export default function ProfilePage() {
     return (
       <MobileShell>
         <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl px-4 pt-4 pb-3 flex justify-between items-center border-b border-border/50">
-          <h1 className="font-display font-black text-2xl">Предпросмотр</h1>
+          <h1 className="font-display font-black text-2xl">Preview</h1>
           <button data-testid="btn-back-to-edit" onClick={() => setMode("edit")} className="btn-pill bg-primary text-primary-foreground text-xs !py-2">
-            <Pencil className="w-3 h-3 mr-1" /> Редактировать
+            <Pencil className="w-3 h-3 mr-1" /> Edit
           </button>
         </header>
         <div className="p-4">
@@ -223,7 +223,7 @@ export default function ProfilePage() {
             <div className="min-w-0">
               <p className="font-display font-black text-sm leading-none truncate"><Tx text={user.name} mode="name" />, {age}</p>
               <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                <Circle className="w-2 h-2 text-emerald-500 fill-current" /> Онлайн
+                <Circle className="w-2 h-2 text-emerald-500 fill-current" /> Online
               </p>
             </div>
           </div>
@@ -242,7 +242,7 @@ export default function ProfilePage() {
         {/* Profile completion bar */}
         <div className="px-4 pb-2">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Профиль заполнен</span>
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Profile complete</span>
             <span data-testid="completion-pct" className="text-[11px] font-bold text-primary">{stats.completion}%</span>
           </div>
           <div className="h-1.5 rounded-full bg-muted overflow-hidden">
@@ -253,7 +253,7 @@ export default function ProfilePage() {
             />
           </div>
           {stats.completion < 100 && (
-            <p className="text-[10px] text-muted-foreground mt-1">Заполните профиль, чтобы получать больше симпатий</p>
+            <p className="text-[10px] text-muted-foreground mt-1">Complete your profile to get more Likes</p>
           )}
         </div>
       </header>
@@ -273,7 +273,7 @@ export default function ProfilePage() {
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
             className="absolute bottom-0 right-0 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:scale-105 transition-transform duration-200 disabled:opacity-70"
-            aria-label="Загрузить фото"
+            aria-label="Upload photo"
           >
             {uploading ? (
               <div data-testid="upload-spinner" className="w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
@@ -290,7 +290,7 @@ export default function ProfilePage() {
           onClick={() => setMode("view")}
           className="mt-3 inline-flex items-center gap-1 text-sm text-primary font-semibold hover:underline"
         >
-          <Pencil className="w-4 h-4" /> Редактировать · Предпросмотр
+          <Pencil className="w-4 h-4" /> Edit · Preview
         </button>
       </section>
 
@@ -337,14 +337,14 @@ export default function ProfilePage() {
             );
           })}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-1.5 text-center">Перетащите для изменения порядка · до 4 фото</p>
+        <p className="text-[10px] text-muted-foreground mt-1.5 text-center">Drag to reorder · up to 4 photos</p>
       </section>
 
       {/* Popularity + coin balance + polarity cards */}
       <section className="px-4 grid grid-cols-2 gap-3">
         <div data-testid="popularity-card" className="p-4 rounded-2xl bg-card border border-border relative group">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Популярность</p>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Popularity</p>
             <button className="text-muted-foreground opacity-70 hover:opacity-100" aria-label="info">
               <Info className="w-3.5 h-3.5" />
             </button>
@@ -353,23 +353,23 @@ export default function ProfilePage() {
           <div className="h-2 rounded-full bg-muted mt-2 overflow-hidden">
             <motion.div className={`h-full ${popColor}`} initial={{ width: 0 }} animate={{ width: `${popPct}%` }} />
           </div>
-          <p className="text-[10px] text-muted-foreground mt-1">{stats.likes_received} симпатий получено</p>
+          <p className="text-[10px] text-muted-foreground mt-1">{stats.likes_received} Likes received</p>
           <div className="absolute top-full left-0 mt-1 hidden group-hover:block bg-foreground text-background text-[10px] px-2 py-1 rounded-md z-10 max-w-[200px]">
-            Считается по количеству симпатий за последние 30 дней
+            Based on your Likes in the last 30 days
           </div>
         </div>
         <button data-testid="coin-card" onClick={() => nav("/premium")} className="p-4 rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground text-left hover:scale-[1.02] transition-transform duration-200">
-          <p className="text-[10px] uppercase tracking-widest opacity-80 flex items-center gap-1"><Coins className="w-3 h-3" /> Баланс</p>
+          <p className="text-[10px] uppercase tracking-widest opacity-80 flex items-center gap-1"><Coins className="w-3 h-3" /> Balance</p>
           <p className="font-display font-black text-2xl mt-1">{user.coins || 0} 🪙</p>
-          <p className="text-[11px] mt-1 opacity-90 font-semibold">Пополнить →</p>
+          <p className="text-[11px] mt-1 opacity-90 font-semibold">Top up → →</p>
         </button>
       </section>
 
       {/* Polarity graph + Premium display */}
       <section className="px-4 mt-3 grid grid-cols-2 gap-3">
         <div data-testid="polarity-card" className="p-4 rounded-2xl bg-card border border-border">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Полярность</p>
-          <p className="text-xs mt-1 font-semibold">{stats.polarity < 40 ? "Интроверт" : stats.polarity > 60 ? "Экстраверт" : "Амбиверт"}</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Polarity</p>
+          <p className="text-xs mt-1 font-semibold">{stats.polarity < 40 ? "Introvert" : stats.polarity > 60 ? "Extravert" : "Ambivert"}</p>
           <div className="relative h-2 rounded-full bg-muted mt-2 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-sky-400 via-primary to-amber-400 opacity-30" />
             <motion.div
@@ -380,20 +380,20 @@ export default function ProfilePage() {
             />
           </div>
           <div className="flex justify-between text-[9px] text-muted-foreground mt-1">
-            <span>🧘 тихий</span><span>🎉 общительный</span>
+            <span>🧘 quiet</span><span>🎉 social</span>
           </div>
         </div>
         <div data-testid="premium-card" className={`p-4 rounded-2xl border ${user.is_premium ? "bg-gradient-to-br from-accent/20 to-amber-400/10 border-accent/40" : "bg-card border-border"}`}>
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-1"><Crown className="w-3 h-3" /> Premium</p>
           {user.is_premium ? (
             <>
-              <p className="font-display font-black text-lg mt-1 text-accent">Активен</p>
-              <p className="text-[10px] text-muted-foreground">Все функции разблокированы</p>
+              <p className="font-display font-black text-lg mt-1 text-accent">Active</p>
+              <p className="text-[10px] text-muted-foreground">All features unlocked</p>
             </>
           ) : (
             <>
-              <p className="font-display font-black text-lg mt-1">Не активен</p>
-              <button onClick={() => nav("/premium")} className="text-[10px] text-primary font-bold hover:underline">Активировать →</button>
+              <p className="font-display font-black text-lg mt-1">Inactive</p>
+              <button onClick={() => nav("/premium")} className="text-[10px] text-primary font-bold hover:underline">Activate → →</button>
             </>
           )}
         </div>
@@ -401,10 +401,10 @@ export default function ProfilePage() {
 
       {/* Personal Info fields */}
       <section className="px-4 mt-5 space-y-3">
-        <SectionTitle>Основная информация</SectionTitle>
+        <SectionTitle>Basic info</SectionTitle>
 
         <FieldRow
-          label="Имя" testid="field-name" saved={savedField === "name"}
+          label="Name" testid="field-name" saved={savedField === "name"}
           input={
             <input
               data-testid="input-name"
@@ -417,13 +417,13 @@ export default function ProfilePage() {
         />
 
         <FieldRow
-          label="Пол" testid="field-gender" saved={savedField === "gender"}
+          label="Gender" testid="field-gender" saved={savedField === "gender"}
           input={<span className="text-right">{GENDER_OPTIONS.find((g) => g.value === form.gender)?.label || "—"}</span>}
           rightArrow onClick={() => setSheet("gender")}
         />
 
         <FieldRow
-          label="Дата рождения" testid="field-dob" saved={savedField === "dob"}
+          label="Date of birth" testid="field-dob" saved={savedField === "dob"}
           input={
             <input
               type="date"
@@ -437,7 +437,7 @@ export default function ProfilePage() {
 
         <div data-testid="field-about" className="p-3 bg-card border border-border rounded-2xl">
           <div className="flex justify-between items-center mb-1">
-            <p className="text-xs font-semibold text-muted-foreground">О себе</p>
+            <p className="text-xs font-semibold text-muted-foreground">About</p>
             <div className="flex items-center gap-2">
               {savedField === "about" && <SavedTick />}
               <span data-testid="about-counter" className={`text-[10px] ${counterCls((form.about || "").length, 500)}`}>{(form.about || "").length}/500</span>
@@ -446,7 +446,7 @@ export default function ProfilePage() {
           <textarea
             data-testid="input-about"
             maxLength={500} rows={3}
-            placeholder="Расскажите о себе..."
+            placeholder="Tell us about yourself..."
             value={shown("about")}
             onFocus={() => setFocused("about")}
             onChange={(e) => setForm({ ...form, about: e.target.value.slice(0, 500) })}
@@ -464,10 +464,10 @@ export default function ProfilePage() {
         </div>
 
         <FieldRow
-          label="Работа" testid="field-job" saved={savedField === "job"}
+          label="Job" testid="field-job" saved={savedField === "job"}
           input={
             <input
-              maxLength={80} placeholder="Ваша профессия..."
+              maxLength={80} placeholder="Your profession..."
               data-testid="input-job"
               value={shown("job")} {...focusProps("job")}
               onChange={(e) => setForm({ ...form, job: e.target.value.slice(0, 80) })}
@@ -478,10 +478,10 @@ export default function ProfilePage() {
         />
 
         <FieldRow
-          label="Образование" testid="field-education" saved={savedField === "education"}
+          label="Education" testid="field-education" saved={savedField === "education"}
           input={
             <input
-              maxLength={100} placeholder="Ваше образование..."
+              maxLength={100} placeholder="Your education..."
               data-testid="input-education"
               value={shown("education")} {...focusProps("education")}
               onChange={(e) => setForm({ ...form, education: e.target.value.slice(0, 100) })}
@@ -492,7 +492,7 @@ export default function ProfilePage() {
         />
 
         <FieldRow
-          label="Языки" testid="field-language" saved={savedField === "language"}
+          label="Languages" testid="field-language" saved={savedField === "language"}
           input={
             <input
               maxLength={50} placeholder="English, Russian..."
@@ -506,32 +506,32 @@ export default function ProfilePage() {
         />
 
         <FieldRow
-          label="Рост" testid="field-height" saved={savedField === "height"}
-          input={<span className="text-right">{form.height ? `${form.height} см · ${cmToFtIn(form.height)}` : "—"}</span>}
+          label="Height" testid="field-height" saved={savedField === "height"}
+          input={<span className="text-right">{form.height ? `${form.height} cm · ${cmToFtIn(form.height)}` : "—"}</span>}
           rightArrow onClick={() => { setHeightDraft(form.height || 170); setSheet("height"); }}
         />
       </section>
 
       {/* Dropdown fields */}
       <section className="px-4 mt-5 space-y-3">
-        <SectionTitle>Обо мне</SectionTitle>
+        <SectionTitle>About me</SectionTitle>
 
         <FieldRow
-          label="Цель" testid="field-goal" required={req("goal")} saved={savedField === "goal"}
+          label="Goal" testid="field-goal" required={req("goal")} saved={savedField === "goal"}
           input={<span className="text-right"><span className="no-translate">{goalOption(form.goal)?.emoji || ""} {form.goal ? goalLabel(t, form.goal) : "—"}</span></span>}
           rightArrow onClick={() => setSheet("goal")}
         />
-        <FieldRow label="Отношения" testid="field-relationship" required={req("relationship")} saved={savedField === "relationship"} input={<span className="no-translate">{form.relationship ? optionLabel(t, "relationship", form.relationship) : "—"}</span>} rightArrow onClick={() => setSheet("relationship")} />
-        <FieldRow label="Дети" testid="field-kids" required={req("kids")} saved={savedField === "kids"} input={<span className="no-translate">{form.kids ? optionLabel(t, "kids", form.kids) : "—"}</span>} rightArrow onClick={() => setSheet("kids")} />
-        <FieldRow label="Курение" testid="field-smoking" required={req("smoking")} saved={savedField === "smoking"} input={<span className="no-translate">{form.smoking ? optionLabel(t, "smoking", form.smoking) : "—"}</span>} rightArrow onClick={() => setSheet("smoking")} />
-        <FieldRow label="Алкоголь" testid="field-alcohol" required={req("alcohol")} saved={savedField === "alcohol"} input={<span className="no-translate">{form.alcohol ? optionLabel(t, "alcohol", form.alcohol) : "—"}</span>} rightArrow onClick={() => setSheet("alcohol")} />
+        <FieldRow label="Relationship" testid="field-relationship" required={req("relationship")} saved={savedField === "relationship"} input={<span className="no-translate">{form.relationship ? optionLabel(t, "relationship", form.relationship) : "—"}</span>} rightArrow onClick={() => setSheet("relationship")} />
+        <FieldRow label="Kids" testid="field-kids" required={req("kids")} saved={savedField === "kids"} input={<span className="no-translate">{form.kids ? optionLabel(t, "kids", form.kids) : "—"}</span>} rightArrow onClick={() => setSheet("kids")} />
+        <FieldRow label="Smoking" testid="field-smoking" required={req("smoking")} saved={savedField === "smoking"} input={<span className="no-translate">{form.smoking ? optionLabel(t, "smoking", form.smoking) : "—"}</span>} rightArrow onClick={() => setSheet("smoking")} />
+        <FieldRow label="Alcohol" testid="field-alcohol" required={req("alcohol")} saved={savedField === "alcohol"} input={<span className="no-translate">{form.alcohol ? optionLabel(t, "alcohol", form.alcohol) : "—"}</span>} rightArrow onClick={() => setSheet("alcohol")} />
       </section>
 
       {/* Interests */}
       <section className="px-4 mt-5">
         <div className="flex justify-between items-center mb-2">
-          <SectionTitle>Интересы</SectionTitle>
-          <span data-testid="interests-counter" className="text-xs font-semibold text-primary">{(form.interests || []).length}/10 выбрано</span>
+          <SectionTitle>Interests</SectionTitle>
+          <span data-testid="interests-counter" className="text-xs font-semibold text-primary">{(form.interests || []).length}/10 selected</span>
         </div>
         <button
           data-testid="btn-open-interests"
@@ -543,10 +543,10 @@ export default function ProfilePage() {
               {form.interests.map((i) => (
                 <span key={i} className="px-3 py-1 text-xs font-semibold bg-primary text-primary-foreground rounded-full no-translate">{interestLabel(t, i)}</span>
               ))}
-              <span className="px-3 py-1 text-xs font-semibold border-2 border-dashed border-border text-muted-foreground rounded-full">+ добавить</span>
+              <span className="px-3 py-1 text-xs font-semibold border-2 border-dashed border-border text-muted-foreground rounded-full">+ add</span>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">Нажмите, чтобы выбрать интересы</p>
+            <p className="text-sm text-muted-foreground">Tap to choose interests</p>
           )}
         </button>
       </section>
@@ -554,19 +554,19 @@ export default function ProfilePage() {
       {/* Save all button */}
       <section className="px-4 mt-6">
         <button data-testid="btn-save-all" onClick={saveAll} className="w-full btn-pill bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-          Сохранить профиль
+          Save profile
         </button>
       </section>
 
       {/* Admin + logout */}
       <section className="px-4 mt-3 space-y-2 pb-6">
         <button data-testid="btn-logout" onClick={async () => { await logout(); nav("/"); }} className="w-full btn-pill bg-muted hover:bg-muted/70">
-          <LogOut className="w-4 h-4 mr-2" /> Выйти
+          <LogOut className="w-4 h-4 mr-2" /> Log out
         </button>
       </section>
 
       {/* ────────── BOTTOM SHEETS ────────── */}
-      <BottomSheet open={sheet === "gender"} onClose={() => setSheet(null)} title="Пол" testId="sheet-gender">
+      <BottomSheet open={sheet === "gender"} onClose={() => setSheet(null)} title="Gender" testId="sheet-gender">
         {GENDER_OPTIONS.map((g) => (
           <button key={g.value} data-testid={`opt-gender-${g.value}`} onClick={async () => { setForm((f) => ({ ...f, gender: g.value })); await saveField({ gender: g.value }); setSheet(null); }} className="w-full flex justify-between items-center px-4 py-3 rounded-xl hover:bg-muted">
             <span>{g.label}</span>
@@ -575,7 +575,7 @@ export default function ProfilePage() {
         ))}
       </BottomSheet>
 
-      <BottomSheet open={sheet === "goal"} onClose={() => setSheet(null)} title="Ваша цель" testId="sheet-goal">
+      <BottomSheet open={sheet === "goal"} onClose={() => setSheet(null)} title="Your goal" testId="sheet-goal">
         {GOAL_OPTIONS.map((g) => (
           <button key={g.value} data-testid={`opt-goal-${g.value}`} onClick={async () => { setForm((f) => ({ ...f, goal: g.label })); await saveField({ goal: g.label }); setSheet(null); }} className="w-full flex justify-between items-center px-4 py-3 rounded-xl hover:bg-muted">
             <span className="no-translate">{g.emoji} {tr(t, `profile.goal.${g.value}`, g.label)}</span>
@@ -585,10 +585,10 @@ export default function ProfilePage() {
       </BottomSheet>
 
       {[
-        { key: "relationship", title: "Отношения", opts: RELATIONSHIP_OPTIONS },
-        { key: "kids", title: "Дети", opts: KIDS_OPTIONS },
-        { key: "smoking", title: "Курение", opts: SMOKING_OPTIONS },
-        { key: "alcohol", title: "Алкоголь", opts: ALCOHOL_OPTIONS },
+        { key: "relationship", title: "Relationship", opts: RELATIONSHIP_OPTIONS },
+        { key: "kids", title: "Kids", opts: KIDS_OPTIONS },
+        { key: "smoking", title: "Smoking", opts: SMOKING_OPTIONS },
+        { key: "alcohol", title: "Alcohol", opts: ALCOHOL_OPTIONS },
       ].map(({ key, title, opts }) => (
         <BottomSheet key={key} open={sheet === key} onClose={() => setSheet(null)} title={title} testId={`sheet-${key}`}>
           {opts.map((o) => (
@@ -600,9 +600,9 @@ export default function ProfilePage() {
         </BottomSheet>
       ))}
 
-      <BottomSheet open={sheet === "height"} onClose={() => setSheet(null)} title="Рост" testId="sheet-height">
+      <BottomSheet open={sheet === "height"} onClose={() => setSheet(null)} title="Height" testId="sheet-height">
         <div className="text-center py-4">
-          <p data-testid="height-display" className="font-display font-black text-5xl text-primary">{heightDraft} см</p>
+          <p data-testid="height-display" className="font-display font-black text-5xl text-primary">{heightDraft} cm</p>
           <p className="text-sm text-muted-foreground mt-1">{cmToFtIn(heightDraft)}</p>
         </div>
         <input
@@ -612,15 +612,15 @@ export default function ProfilePage() {
           className="w-full accent-primary"
         />
         <div className="flex justify-between text-xs text-muted-foreground mt-2">
-          <span>60 см</span><span>250 см</span>
+          <span>60 cm</span><span>250 cm</span>
         </div>
         <div className="grid grid-cols-2 gap-2 mt-5">
-          <button data-testid="height-skip" onClick={async () => { await saveField({ height: null }); setSheet(null); }} className="btn-pill bg-muted">Не указывать</button>
-          <button data-testid="height-save" onClick={async () => { setForm((f) => ({ ...f, height: heightDraft })); await saveField({ height: heightDraft }); setSheet(null); }} className="btn-pill bg-primary text-primary-foreground">Сохранить</button>
+          <button data-testid="height-skip" onClick={async () => { await saveField({ height: null }); setSheet(null); }} className="btn-pill bg-muted">Prefer not to say</button>
+          <button data-testid="height-save" onClick={async () => { setForm((f) => ({ ...f, height: heightDraft })); await saveField({ height: heightDraft }); setSheet(null); }} className="btn-pill bg-primary text-primary-foreground">Save</button>
         </div>
       </BottomSheet>
 
-      <BottomSheet open={sheet === "interests"} onClose={() => setSheet(null)} title={`Интересы (${(form.interests || []).length}/10)`} testId="sheet-interests">
+      <BottomSheet open={sheet === "interests"} onClose={() => setSheet(null)} title={`Interests (${(form.interests || []).length}/10)`} testId="sheet-interests">
         <div className="space-y-4">
           {INTEREST_CATEGORIES.map((cat) => (
             <div key={cat.key}>

@@ -115,7 +115,7 @@ async def home_feed(user: dict = Depends(get_current_user), limit: int = 6, skip
 @api.post("/like/{target_id}")
 async def like_user(target_id: str, user: dict = Depends(get_current_user)):
     if target_id == user['user_id']:
-        raise HTTPException(status_code=400, detail="Нельзя лайкнуть себя")
+        raise HTTPException(status_code=400, detail="You can’t like yourself")
     ensure_profile_complete(user)
     target = await db.users.find_one({"user_id": target_id}, {"_id": 0})
     if not target:
@@ -142,7 +142,7 @@ async def like_user(target_id: str, user: dict = Depends(get_current_user)):
             logger.warning(f"[push] match notify failed: {e}")
     else:
         try:
-            await fcm.notify_like(db, target_id, user.get("name") or "Кто-то", user['user_id'])
+            await fcm.notify_like(db, target_id, user.get("name") or "Someone", user['user_id'])
         except Exception as e:
             logger.warning(f"[push] like notify failed: {e}")
     return {"ok": True, "match": is_match, "target": user_public(target, viewer=user)}

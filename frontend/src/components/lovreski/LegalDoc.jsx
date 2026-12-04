@@ -42,7 +42,7 @@ export const LegalDocView = ({ slug }) => {
     get({ lang }, 90000)
       .catch((e) => (e.response?.status === 404 ? Promise.reject(e) : get({}, 20000)))
       .then((r) => setDoc(r.data))
-      .catch((e) => setError(e.response?.status === 404 ? "Документ не найден" : "Не удалось загрузить документ"));
+      .catch((e) => setError(e.response?.status === 404 ? "Document not found" : "Failed to load document"));
   }, [slug, lang]);
   if (error) return <div data-testid="legal-error" className="p-8 flex flex-col items-center gap-2 text-muted-foreground"><AlertTriangle className="w-6 h-6" />{error}</div>;
   if (!doc) return <div data-testid="legal-loading" className="p-10 flex flex-col items-center gap-2 text-muted-foreground text-sm"><Loader2 className="w-6 h-6 animate-spin" />{t("legal.translating")}</div>;
@@ -55,7 +55,7 @@ export const LegalDocView = ({ slug }) => {
         </button>
       )}
       <ReactMarkdown components={md}>{body}</ReactMarkdown>
-      {doc.updated_at && <p className="mt-6 text-[11px] text-muted-foreground">{new Date(doc.updated_at).toLocaleDateString(lang || "ru")}</p>}
+      {doc.updated_at && <p className="mt-6 text-[11px] text-muted-foreground">{new Date(doc.updated_at).toLocaleDateString(lang || "en")}</p>}
     </article>
   );
 };

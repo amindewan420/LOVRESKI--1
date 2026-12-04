@@ -34,8 +34,8 @@ async def admin_login(body: AdminLoginBody, request: Request):
         await register_failed_login(ip_key, MAX_FAILS_PER_IP)
         await register_failed_login(global_key, MAX_FAILS_GLOBAL)
         if await lockout_remaining(ip_key) or await lockout_remaining(global_key):
-            asyncio.create_task(fcm.notify_admin_security(db, "🚨 Вход в админ-панель заблокирован",
-                                                          f"Слишком много неверных попыток · IP {ip}"))
+            asyncio.create_task(fcm.notify_admin_security(db, "🚨 Admin panel login blocked",
+                                                          f"Too many invalid attempts · IP {ip}"))
         logger.warning(f"[admin-auth] failed admin login from {ip}")
         await asyncio.sleep(FAIL_DELAY_SECONDS)
         raise HTTPException(status_code=401, detail="Invalid email or password")
@@ -48,7 +48,7 @@ async def admin_login(body: AdminLoginBody, request: Request):
     })
     logger.info(f"[admin-auth] admin login from {ip}")
     ua = request.headers.get("user-agent", "")[:60]
-    asyncio.create_task(fcm.notify_admin_security(db, "🔐 Вход в админ-панель", f"IP {ip} · {ua}"))
+    asyncio.create_task(fcm.notify_admin_security(db, "🔐 Admin panel login", f"IP {ip} · {ua}"))
     return {"success": True, "token": make_admin_jwt(jti)}
 
 

@@ -241,7 +241,7 @@ async def admin_approve_receipt(submission_id: str, body: AdminApproveBody, admi
         "target_user": res['user_id'], "submission_id": submission_id,
         "coins": body.coins, "reason": body.reason, "at": iso(now_utc()),
     })
-    await _push_notification(res['user_id'], f"🎉 Платёж подтверждён! Начислено {body.coins} монет. Premium активен 👑", "success")
+    await _push_notification(res['user_id'], f"🎉 Payment confirmed! Credited {body.coins} coins. Premium is active 👑", "success")
     return {"ok": True, "coins_added": body.coins}
 
 @api.post("/admin/support/{submission_id}/reject")
@@ -263,7 +263,7 @@ async def admin_reject_receipt(submission_id: str, body: AdminRejectBody, admin:
         "target_user": res['user_id'], "submission_id": submission_id,
         "reason": body.reason, "at": iso(now_utc()),
     })
-    await _push_notification(res['user_id'], f"❌ Чек отклонён. Причина: {body.reason}. Свяжитесь с поддержкой.", "error")
+    await _push_notification(res['user_id'], f"❌ Receipt declined. Reason: {body.reason}. Contact support.", "error")
     return {"ok": True}
 
 @api.post("/admin/users/add-coins")
@@ -349,7 +349,7 @@ async def admin_refund_decide(refund_id: str, body: dict, admin: dict = Depends(
     if not res:
         raise HTTPException(status_code=404, detail="Refund not found or already processed")
     await _push_notification(res['user_id'],
-        ("✅ Возврат одобрен." if action == "approve" else "❌ В возврате отказано.") + (f" Комментарий: {reason}" if reason else ""),
+        ("✅ Refund approved." if action == "approve" else "❌ Refund denied.") + (f" Comment: {reason}" if reason else ""),
         "success" if action == "approve" else "error")
     return {"ok": True}
 
@@ -424,7 +424,7 @@ async def admin_action_payment(tx_id: str, body: AdminPaymentAction, _: dict = D
     else:
         await db.transactions.update_one(
             {"tx_id": tx_id},
-            {"$set": {"status": "rejected", "reject_reason": body.reason or "Отклонено администратором"}},
+            {"$set": {"status": "rejected", "reject_reason": body.reason or "Rejected by admin"}},
         )
     return {"ok": True}
 
@@ -551,7 +551,7 @@ async def admin_deduct_coins(body: CustomCoinAddBody, admin: dict = Depends(requ
         "target_user": body.user_id, "coins": -deduct, "requested": body.coins,
         "reason": body.reason, "at": iso(now_utc()),
     })
-    await _push_notification(body.user_id, f"⚠️ {deduct} монет удержано администратором. Причина: {body.reason}", "warning")
+    await _push_notification(body.user_id, f"⚠️ {deduct} coins deducted by admin. Reason: {body.reason}", "warning")
     return {"ok": True, "new_balance": new_balance, "deducted": deduct}
 class UserActionBody(BaseModel):
     reason: Optional[str] = None
@@ -560,13 +560,13 @@ class UserActionBody(BaseModel):
 @api.post("/admin/users/{user_id}/warn")
 async def admin_warn(user_id: str, body: UserActionBody, admin: dict = Depends(require_admin)):
     """Send a warning notification to the user and mark on their record."""
-    reason = (body.reason or "").strip() or "Нарушение правил"
+    reason = (body.reason or "").strip() or "Policy violation"
     target = await db.users.find_one({"user_id": user_id}, {"_id": 0, "user_id": 1})
     if not target:
         raise HTTPException(status_code=404, detail="User not found")
     await db.users.update_one({"user_id": user_id}, {"$inc": {"warn_count": 1}, "$set": {"last_warn_at": iso(now_utc()), "last_warn_reason": reason}})
     await db.admin_audit.insert_one({"admin_id": admin['user_id'], "action": "warn", "target_user": user_id, "reason": reason, "at": iso(now_utc())})
-    await _push_notification(user_id, f"⚠️ Предупреждение от администрации: {reason}", "warning")
+    await _push_notification(user_id, f"⚠️ Warning from the admin team: {reason}", "warning")
     return {"ok": True}
 
 # Backwards-compat: keep existing GET ban without body; add richer POST with reason+days
@@ -576,7 +576,7 @@ async def admin_ban7(user_id: str, body: UserActionBody, admin: dict = Depends(r
     days = int(body.days or 7)
     if days <= 0 or days > 365:
         raise HTTPException(status_code=400, detail="days must be 1-365")
-    reason = (body.reason or "").strip() or "Временная блокировка"
+    reason = (body.reason or "").strip() or "Temporary suspension"
     until = iso(now_utc() + timedelta(days=days))
     r = await db.users.update_one({"user_id": user_id}, {"$set": {"banned_until": until, "ban_reason": reason}})
     if r.matched_count == 0:
@@ -589,7 +589,7 @@ async def admin_ban7(user_id: str, body: UserActionBody, admin: dict = Depends(r
 async def admin_deactivate_permanent(user_id: str, body: UserActionBody, admin: dict = Depends(require_admin)):
     """Soft-deactivate: hide from all feeds, invalidate sessions, prevent future logins.
     Content stays for audit / moderation review — no hard delete."""
-    reason = (body.reason or "").strip() or "Постоянная деактивация"
+    reason = (body.reason or "").strip() or "Permanent deactivation"
     r = await db.users.update_one({"user_id": user_id}, {"$set": {
         "deactivated": True,
         "deactivated_at": iso(now_utc()),
@@ -710,7 +710,7 @@ async def admin_legal_create(body: LegalDocBody, admin: dict = Depends(require_a
     slug = canonical_slug(body.slug)
     aliases = [a for a, c in LEGAL_ALIASES.items() if c == slug]
     if await db.legal_docs.find_one({"slug": {"$in": [slug, *aliases]}}, {"_id": 0, "slug": 1}):
-        raise HTTPException(status_code=409, detail="Документ с таким slug уже существует — отредактируйте его")
+        raise HTTPException(status_code=409, detail="A document with this slug already exists — please edit it")
     await _upsert_legal(slug, body.title, body.body, admin, "legal_create")
     return {"ok": True, "slug": slug, "overrides_builtin": slug in LEGAL_DEFAULTS_BY_SLUG}
 
@@ -733,7 +733,7 @@ async def admin_legal_delete(slug: str, admin: dict = Depends(require_admin)):
     r = await db.legal_docs.delete_many({"slug": {"$in": [slug, *aliases]}})
     if r.deleted_count == 0:
         if slug in LEGAL_DEFAULTS_BY_SLUG:
-            raise HTTPException(status_code=400, detail="Встроенный документ нельзя удалить — его можно только изменить")
+            raise HTTPException(status_code=400, detail="Embedded document cannot be deleted — only edited")
         raise HTTPException(status_code=404, detail="Document not found")
     await db.admin_audit.insert_one({"admin_id": admin['user_id'], "action": "legal_delete", "slug": slug, "at": iso(now_utc())})
     return {"ok": True, "reverted_to_builtin": slug in LEGAL_DEFAULTS_BY_SLUG}

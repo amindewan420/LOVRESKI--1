@@ -50,8 +50,8 @@ async def push_delete_token(body: PushTokenBody, user: dict = Depends(get_curren
 async def push_test(user: dict = Depends(get_current_user)):
     return await fcm.send_to_user(
         db, user['user_id'],
-        title="🧪 Тестовое уведомление",
-        body="Push-уведомления работают! Нажмите, чтобы открыть настройки.",
+        title="🧪 Test notification",
+        body="Push-notifications are working! Tap to open settings.",
         url="/settings", kind="test",
     )
 
@@ -96,7 +96,7 @@ async def admin_push_config_save(body: FirebaseConfigBody, admin: dict = Depends
         try:
             svc = json.loads(body.service_account_json)
         except Exception:
-            raise HTTPException(status_code=400, detail="Файл не является корректным JSON")
+            raise HTTPException(status_code=400, detail="File is not valid JSON")
         err = fcm.validate_service_account(svc)
         if err:
             raise HTTPException(status_code=400, detail=err)
@@ -128,8 +128,8 @@ async def admin_push_delete_token(body: PushTokenBody, admin: dict = Depends(req
 
 @api.post("/admin/push/test-self")
 async def admin_push_test_self(admin: dict = Depends(require_admin)):
-    return await fcm.broadcast_to_admins(db, title="🧪 Тест админ-уведомлений",
-                                         body="Уведомления о чеках, возвратах, жалобах и входах работают.", kind="test")
+    return await fcm.broadcast_to_admins(db, title="🧪 Admin notifications test",
+                                         body="Notifications about receipts, refunds, reports, and logins are working.", kind="test")
 
 
 async def _log_push(kind: str, title: str, body: str, target: str, **extra) -> str:
@@ -153,7 +153,7 @@ class DirectPushBody(BaseModel):
 async def admin_push_user(user_id: str, body: DirectPushBody, admin: dict = Depends(require_admin)):
     target = await db.users.find_one({"user_id": user_id}, {"_id": 0, "name": 1, "email": 1})
     if not target:
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(status_code=404, detail="User not found")
     await db.notifications.insert_one({
         "id": f"n_{uuid.uuid4().hex[:12]}", "user_id": user_id, "message": f"✉️ {body.title}: {body.body}",
         "kind": "admin_message", "read": False, "created_at": iso(now_utc()),
@@ -184,7 +184,7 @@ async def admin_push_announce(body: AnnouncementBody, admin: dict = Depends(requ
             "read": False, "created_at": now,
         } for u in users])
     devices = await db.push_tokens.count_documents({"user_id": {"$ne": fcm.ADMIN_UID}})
-    pid = await _log_push("announcement", body.title, body.body, "Все пользователи", in_app=len(users), devices=devices)
+    pid = await _log_push("announcement", body.title, body.body, "All users", in_app=len(users), devices=devices)
 
     async def _run():
         try:

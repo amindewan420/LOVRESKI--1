@@ -26,7 +26,7 @@ export const PdfPages = ({ blob, onError }) => {
           <Page key={i} pageNumber={i + 1} width={width} className="mb-3 shadow-2xl" renderTextLayer={false} renderAnnotationLayer={false} />
         ))}
       </Document>
-      {pages > 1 && <p className="text-xs text-white/60 pb-2">{pages} стр.</p>}
+      {pages > 1 && <p className="text-xs text-white/60 pb-2">{pages} pp.</p>}
     </div>
   );
 };

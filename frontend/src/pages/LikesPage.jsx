@@ -5,9 +5,9 @@ import { ProfileCard } from "@/components/lovreski/ProfileCard";
 import { useNavigate } from "react-router-dom";
 
 const tabs = [
-  { key: "received", label: "Получено" },
-  { key: "sent", label: "Отправлено" },
-  { key: "matches", label: "Совпадения" },
+  { key: "received", label: "Received" },
+  { key: "sent", label: "Sent" },
+  { key: "matches", label: "Matches" },
 ];
 
 export default function LikesPage() {
@@ -33,7 +33,7 @@ export default function LikesPage() {
   return (
     <MobileShell>
       <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl px-4 pt-4 pb-2 border-b border-border/50">
-        <h1 className="font-display font-black text-2xl tracking-tight mb-3">Симпатии</h1>
+        <h1 className="font-display font-black text-2xl tracking-tight mb-3">Likes</h1>
         <div className="flex bg-muted rounded-full p-1">
           {tabs.map((t) => (
             <button
@@ -53,9 +53,9 @@ export default function LikesPage() {
           <div className="grid grid-cols-2 gap-3">{[...Array(4)].map((_, i) => <div key={i} className="aspect-[3/4] bg-muted animate-pulse rounded-2xl" />)}</div>
         ) : list.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
-            {tab === "received" && "Пока никто не поставил вам симпатию"}
-            {tab === "sent" && "Вы никого не лайкнули"}
-            {tab === "matches" && "Пока нет взаимных симпатий"}
+            {tab === "received" && "No one has liked you yet"}
+            {tab === "sent" && "You haven’t liked anyone"}
+            {tab === "matches" && "No matches yet"}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">

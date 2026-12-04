@@ -35,16 +35,16 @@ const SwipeCard = ({ user, onSwipe, top }) => {
       <div className="relative w-full h-full rounded-3xl overflow-hidden bg-card shadow-2xl border border-border/60">
         <img src={user.photos?.[0] || `https://api.dicebear.com/9.x/avataaars/svg?seed=${user.user_id}`} alt={user.name} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
-        <motion.div style={{ opacity: likeOp }} className="absolute top-8 left-6 rotate-[-15deg] border-4 border-emerald-400 text-emerald-400 px-4 py-1 rounded-lg font-black text-2xl">СИМПАТИЯ</motion.div>
-        <motion.div style={{ opacity: nopeOp }} className="absolute top-8 right-6 rotate-[15deg] border-4 border-rose-500 text-rose-500 px-4 py-1 rounded-lg font-black text-2xl">ПРОПУСК</motion.div>
+        <motion.div style={{ opacity: likeOp }} className="absolute top-8 left-6 rotate-[-15deg] border-4 border-emerald-400 text-emerald-400 px-4 py-1 rounded-lg font-black text-2xl">LIKE</motion.div>
+        <motion.div style={{ opacity: nopeOp }} className="absolute top-8 right-6 rotate-[15deg] border-4 border-rose-500 text-rose-500 px-4 py-1 rounded-lg font-black text-2xl">SKIP</motion.div>
         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             {user.verified && <ShieldCheck className="w-5 h-5 text-sky-400" />}
             {user.is_premium && <span className="inline-flex items-center gap-1 bg-accent text-accent-foreground text-[10px] font-bold px-2 py-0.5 rounded-full"><Crown className="w-3 h-3" />PREMIUM</span>}
-            {user.online && <span className="inline-flex items-center gap-1 bg-emerald-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">онлайн</span>}
+            {user.online && <span className="inline-flex items-center gap-1 bg-emerald-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">online</span>}
           </div>
           <h2 className="font-display font-black text-3xl leading-tight"><Tx text={user.name} mode="name" />, {user.age}</h2>
-          {user.city && <p className="flex items-center gap-1 opacity-90 mt-1"><MapPin className="w-4 h-4" />{user.city}{user.distance_km != null ? ` · ${user.distance_km} км` : ""}</p>}
+          {user.city && <p className="flex items-center gap-1 opacity-90 mt-1"><MapPin className="w-4 h-4" />{user.city}{user.distance_km != null ? ` · ${user.distance_km} km` : ""}</p>}
           {user.about && <p className="mt-2 opacity-95 text-sm line-clamp-3"><Tx text={user.about} /></p>}
           {user.interests?.length > 0 && (
             <div className="flex gap-1.5 mt-3 flex-wrap">
@@ -53,7 +53,7 @@ const SwipeCard = ({ user, onSwipe, top }) => {
               ))}
             </div>
           )}
-          <Link to={`/profile/${user.user_id}`} className="inline-block mt-3 text-xs underline opacity-80">Открыть профиль →</Link>
+          <Link to={`/profile/${user.user_id}`} className="inline-block mt-3 text-xs underline opacity-80">View profile →</Link>
         </div>
       </div>
     </motion.div>
@@ -101,7 +101,7 @@ export default function DiscoverPage() {
       } else {
         await api.post(`/pass/${u.user_id}`);
       }
-    } catch (e) { if (!e.profileGate) toast.error("Ошибка"); }
+    } catch (e) { if (!e.profileGate) toast.error("Error"); }
     if (feed.length <= 3) load();  // cycle: skipped users come back, liked stay out
   };
 
@@ -109,13 +109,13 @@ export default function DiscoverPage() {
     <MobileShell>
       <header className="px-4 pt-4 pb-2 flex items-start justify-between">
         <div>
-          <h1 className="font-display font-black text-2xl tracking-tight">Поиск</h1>
-          <p className="text-xs text-muted-foreground">Смахните вправо, если нравится</p>
+          <h1 className="font-display font-black text-2xl tracking-tight">Search</h1>
+          <p className="text-xs text-muted-foreground">Swipe right if you like</p>
         </div>
         <button
           data-testid="btn-refresh-feed"
           onClick={load}
-          aria-label="Обновить ленту"
+          aria-label="Refresh feed"
           className="p-2.5 rounded-full bg-muted hover:bg-muted/70 transition-colors duration-200"
         >
           <RefreshCw className="w-5 h-5" />
@@ -126,8 +126,8 @@ export default function DiscoverPage() {
           <div className="w-full h-full rounded-3xl bg-muted animate-pulse" />
         ) : feed.length === 0 ? (
           <div className="w-full h-full flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-border">
-            <p className="text-muted-foreground">Больше нет анкет</p>
-            <button onClick={load} className="mt-3 btn-pill bg-primary text-primary-foreground">Обновить</button>
+            <p className="text-muted-foreground">No more profiles</p>
+            <button onClick={load} className="mt-3 btn-pill bg-primary text-primary-foreground">Refresh</button>
           </div>
         ) : (
           <AnimatePresence>

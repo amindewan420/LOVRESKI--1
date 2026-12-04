@@ -95,7 +95,7 @@ export const ALL_LANGUAGES = [
 export const getLangMeta = (code) => ALL_LANGUAGES.find((l) => l.code === code) || LANGUAGES.europe[0];
 
 const I18nCtx = createContext({
-  lang: "ru",
+  lang: "en",
   strings: {},
   t: (k, vars) => k,
   setLang: async () => {},
@@ -104,7 +104,7 @@ const I18nCtx = createContext({
 
 export function I18nProvider({ children }) {
   const { user } = useAuth();
-  const [lang, setLangState] = useState(() => localStorage.getItem(LS_KEY) || "ru");
+  const [lang, setLangState] = useState(() => localStorage.getItem(LS_KEY) || "en");
   const [strings, setStrings] = useState({});
   const [loading, setLoading] = useState(false);
   const userSyncedRef = useRef(false);

@@ -30,7 +30,7 @@ const groupInterests = (chosen = []) => {
   // Also include any items that don't map to a category
   const flat = INTEREST_CATEGORIES.flatMap((c) => c.items);
   const extras = chosen.filter((i) => !flat.includes(i));
-  if (extras.length) groups.push({ key: "other", label: "Другое", emoji: "✨", items: extras });
+  if (extras.length) groups.push({ key: "other", label: "Other", emoji: "✨", items: extras });
   return groups;
 };
 
@@ -46,29 +46,29 @@ export default function OtherProfilePage() {
   useEffect(() => {
     (async () => {
       try { const { data } = await api.get(`/profile/${id}`); setP(data); }
-      catch { toast.error("Профиль не найден"); nav(-1); }
+      catch { toast.error("Profile not found"); nav(-1); }
     })();
   }, [id, nav]);
 
-  if (!p) return <div className="min-h-screen flex items-center justify-center">Загрузка...</div>;
+  if (!p) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
 
   const doLike = async () => {
     if (!gate()) return;
     try {
       const { data } = await api.post(`/like/${id}`);
       if (data.match) setMatchUser(data.target || p);
-      else toast.success("Симпатия отправлена");
+      else toast.success("Like sent");
     }
-    catch (e) { if (!e.profileGate) toast.error("Ошибка"); }
+    catch (e) { if (!e.profileGate) toast.error("Error"); }
   };
   const doReport = async () => {
-    const reason = window.prompt("Причина жалобы:", "Спам");
+    const reason = window.prompt("Reason for report:", "Spam");
     if (!reason) return;
     await api.post("/report", { target_user_id: id, reason });
-    toast.success("Жалоба отправлена");
+    toast.success("Report sent");
   };
   const doBlock = async () => {
-    await api.post(`/block/${id}`); toast.success("Пользователь заблокирован"); nav(-1);
+    await api.post(`/block/${id}`); toast.success("User blocked"); nav(-1);
   };
 
   const photos = p.photos?.length ? p.photos : [`https://api.dicebear.com/9.x/avataaars/svg?seed=${p.user_id}`];
@@ -100,13 +100,13 @@ export default function OtherProfilePage() {
               {p.verified && <ShieldCheck className="w-6 h-6 text-sky-400" />}
               {p.is_premium && <Crown className="w-5 h-5 text-accent" />}
               <span data-testid="public-online-status" className={`text-xs px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${p.online ? "bg-emerald-500" : "bg-gray-500"}`}>
-                <Circle className={`w-2 h-2 fill-current`} /> {p.online ? "онлайн" : "офлайн"}
+                <Circle className={`w-2 h-2 fill-current`} /> {p.online ? "online" : "offline"}
               </span>
             </div>
             {(p.city || p.distance_km != null) && (
               <p data-testid="public-location" className="text-sm mt-1 flex items-center gap-1">
                 <MapPin className="w-4 h-4" />
-                {p.city}{p.distance_km != null ? ` · ${p.distance_km} км` : ""}
+                {p.city}{p.distance_km != null ? ` · ${p.distance_km} km` : ""}
               </p>
             )}
           </div>
@@ -115,34 +115,34 @@ export default function OtherProfilePage() {
         {/* Body content */}
         <div className="px-4 py-5 space-y-5">
           {/* Personal Information */}
-          <Section title="Личная информация" testid="section-personal">
+          <Section title="Personal information" testid="section-personal">
             {p.about && <p data-testid="public-about" className="text-sm leading-relaxed p-4 bg-muted rounded-2xl"><Tx text={p.about} /></p>}
             <div className="grid grid-cols-1 gap-2">
-              {genderLabel && <PubRow icon={Users2} label="Пол" value={genderLabel} testid="public-gender" />}
-              {p.age != null && <PubRow icon={Circle} label="Возраст" value={`${p.age} лет`} testid="public-age" />}
-              {p.job && <PubRow icon={Briefcase} label="Работа" value={<Tx text={p.job} />} testid="public-job" />}
-              {p.education && <PubRow icon={GraduationCap} label="Образование" value={<Tx text={p.education} />} testid="public-education" />}
-              {p.language && <PubRow icon={Languages} label="Языки" value={<Tx text={p.language} />} testid="public-language" />}
-              {p.height && <PubRow icon={Ruler} label="Рост" value={`${p.height} см · ${cmToFtIn(p.height)}`} testid="public-height" />}
+              {genderLabel && <PubRow icon={Users2} label="Gender" value={genderLabel} testid="public-gender" />}
+              {p.age != null && <PubRow icon={Circle} label="Age" value={`${p.age} years`} testid="public-age" />}
+              {p.job && <PubRow icon={Briefcase} label="Job" value={<Tx text={p.job} />} testid="public-job" />}
+              {p.education && <PubRow icon={GraduationCap} label="Education" value={<Tx text={p.education} />} testid="public-education" />}
+              {p.language && <PubRow icon={Languages} label="Languages" value={<Tx text={p.language} />} testid="public-language" />}
+              {p.height && <PubRow icon={Ruler} label="Height" value={`${p.height} cm · ${cmToFtIn(p.height)}`} testid="public-height" />}
             </div>
           </Section>
 
           {/* Lifestyle & Goals */}
           {(p.goal || p.relationship || p.kids || p.smoking || p.alcohol) && (
-            <Section title="Образ жизни и цели" testid="section-lifestyle">
+            <Section title="Lifestyle and goals" testid="section-lifestyle">
               <div className="grid grid-cols-1 gap-2">
-                {p.goal && <PubRow icon={Target} label="Цель" value={goalLabel(t, p.goal)} testid="public-goal" />}
-                {p.relationship && <PubRow icon={Heart} label="Статус" value={optionLabel(t, "relationship", p.relationship)} testid="public-relationship" />}
-                {p.kids && <PubRow icon={Baby} label="Дети" value={optionLabel(t, "kids", p.kids)} testid="public-kids" />}
-                {p.smoking && <PubRow icon={Cigarette} label="Курение" value={optionLabel(t, "smoking", p.smoking)} testid="public-smoking" />}
-                {p.alcohol && <PubRow icon={Wine} label="Алкоголь" value={optionLabel(t, "alcohol", p.alcohol)} testid="public-alcohol" />}
+                {p.goal && <PubRow icon={Target} label="Goal" value={goalLabel(t, p.goal)} testid="public-goal" />}
+                {p.relationship && <PubRow icon={Heart} label="Relationship status" value={optionLabel(t, "relationship", p.relationship)} testid="public-relationship" />}
+                {p.kids && <PubRow icon={Baby} label="Kids" value={optionLabel(t, "kids", p.kids)} testid="public-kids" />}
+                {p.smoking && <PubRow icon={Cigarette} label="Smoking" value={optionLabel(t, "smoking", p.smoking)} testid="public-smoking" />}
+                {p.alcohol && <PubRow icon={Wine} label="Alcohol" value={optionLabel(t, "alcohol", p.alcohol)} testid="public-alcohol" />}
               </div>
             </Section>
           )}
 
           {/* Interests grouped by category */}
           {interestGroups.length > 0 && (
-            <Section title="Интересы" testid="section-interests">
+            <Section title="Interests" testid="section-interests">
               <div className="space-y-3" data-testid="public-interests-list">
                 {interestGroups.map((cat) => (
                   <div key={cat.key}>
@@ -165,8 +165,8 @@ export default function OtherProfilePage() {
         <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md p-3 bg-background/90 backdrop-blur border-t border-border flex gap-2">
           <button data-testid="pp-report" onClick={doReport} className="p-3 rounded-full bg-muted"><Flag className="w-5 h-5" /></button>
           <button data-testid="pp-block" onClick={doBlock} className="p-3 rounded-full bg-muted"><Ban className="w-5 h-5" /></button>
-          <button data-testid="pp-like" onClick={doLike} className="flex-1 btn-pill bg-primary text-primary-foreground"><Heart className="w-4 h-4 mr-1" /> Нравится</button>
-          <button data-testid="pp-msg" onClick={() => nav(`/chats/${id}`)} className="flex-1 btn-pill bg-foreground text-background"><MessageCircle className="w-4 h-4 mr-1" /> Написать</button>
+          <button data-testid="pp-like" onClick={doLike} className="flex-1 btn-pill bg-primary text-primary-foreground"><Heart className="w-4 h-4 mr-1" /> Like</button>
+          <button data-testid="pp-msg" onClick={() => nav(`/chats/${id}`)} className="flex-1 btn-pill bg-foreground text-background"><MessageCircle className="w-4 h-4 mr-1" /> Message</button>
         </div>
       </div>
       <AnimatePresence>

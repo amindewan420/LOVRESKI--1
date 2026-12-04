@@ -30,36 +30,36 @@ export default function Landing() {
   };
 
   const requestOtp = async () => {
-    if (!forgot.email) return toast.error("Введите email");
+    if (!forgot.email) return toast.error("Enter email");
     setForgotBusy(true);
     try {
       const { data } = await api.post("/auth/forgot", { email: forgot.email });
       // MOCKED delivery: dev_otp is returned so we auto-fill it
       if (data.dev_otp) {
         setForgot((f) => ({ ...f, otp: data.dev_otp }));
-        toast.success(`Код отправлен и авто-заполнен: ${data.dev_otp}`);
+        toast.success(`Code sent and autofilled: ${data.dev_otp}`);
       } else {
-        toast.success("Если аккаунт существует, код отправлен");
+        toast.success("If your account exists, a code has been sent");
       }
       setForgotStep(2);
     } catch (err) {
       const status = err.response?.status;
-      if (status === 429) toast.error("Слишком много запросов. Попробуйте через 15 минут");
-      else toast.error(err.response?.data?.detail || "Ошибка");
+      if (status === 429) toast.error("Too many requests. Try again in 15 minutes");
+      else toast.error(err.response?.data?.detail || "Error");
     } finally { setForgotBusy(false); }
   };
 
   const doReset = async () => {
-    if (!forgot.otp || forgot.newPassword.length < 6) return toast.error("Введите код и новый пароль (мин. 6 символов)");
+    if (!forgot.otp || forgot.newPassword.length < 6) return toast.error("Enter code and new password (min. 6 characters)");
     setForgotBusy(true);
     try {
       await api.post("/auth/reset", { email: forgot.email, otp: forgot.otp, new_password: forgot.newPassword });
-      toast.success("Пароль обновлён! Войдите с новым паролем.");
+      toast.success("Password updated! Sign in with your new password.");
       // Auto-fill login form with the new credentials for one-tap sign-in
       setForm((f) => ({ ...f, email: forgot.email, password: forgot.newPassword }));
       setForgotOpen(false);
     } catch (err) {
-      toast.error(err.response?.data?.detail || "Ошибка сброса");
+      toast.error(err.response?.data?.detail || "Reset error");
     } finally { setForgotBusy(false); }
   };
 
@@ -75,23 +75,23 @@ export default function Landing() {
     try {
       if (mode === "login") {
         const u = await login(form.email, form.password);
-        toast.success(<span>С возвращением, <Tx text={u.name} mode="name" />!</span>);
+        toast.success(<span>Welcome back, <Tx text={u.name} mode="name" />!</span>);
         nav("/home");
       } else {
         const u = await register(form);
-        toast.success("Добро пожаловать в Lovreski!");
+        toast.success("Welcome to Lovreski!");
         nav("/home");
       }
     } catch (err) {
       const status = err.response?.status;
       const detail = err.response?.data?.detail;
-      let msg = detail || "Ошибка";
+      let msg = detail || "Error";
       // Map to specific, user-friendly messages
       if (mode === "register" && status === 409) msg = "Email already exists";
       else if (mode === "login" && status === 401) msg = "Incorrect password";
       else if (mode === "login" && status === 404) {
         // Auto-switch to Register tab and preserve the email so the user can sign up in one click
-        msg = "Account not found — переключаем на регистрацию";
+        msg = "Account not found — switching to sign up";
         setMode("register");
       }
       toast.error(msg);
@@ -124,14 +124,14 @@ export default function Landing() {
               onClick={() => setMode("login")}
               className={`flex-1 py-2 rounded-full text-sm font-semibold transition-colors duration-200 ${mode === "login" ? "bg-card text-foreground shadow" : "text-muted-foreground"}`}
             >
-              Войти
+              Sign in
             </button>
             <button
               data-testid="mode-register"
               onClick={() => setMode("register")}
               className={`flex-1 py-2 rounded-full text-sm font-semibold transition-colors duration-200 ${mode === "register" ? "bg-card text-foreground shadow" : "text-muted-foreground"}`}
             >
-              Регистрация
+              Sign up
             </button>
           </div>
 
@@ -140,7 +140,7 @@ export default function Landing() {
               <>
                 <input
                   data-testid="input-name"
-                  required placeholder="Ваше имя"
+                  required placeholder="Your name"
                   value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
                   className="w-full px-4 py-3 rounded-xl bg-muted border border-transparent focus:border-primary focus:bg-card outline-none transition-colors duration-200"
                 />
@@ -150,10 +150,10 @@ export default function Landing() {
                     value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}
                     className="px-4 py-3 rounded-xl bg-muted border border-transparent focus:border-primary outline-none"
                   >
-                    <option value="female">Женский</option>
-                    <option value="male">Мужской</option>
-                    <option value="non_binary">Небинарный</option>
-                    <option value="prefer_not">Не указывать</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="non_binary">Non-binary</option>
+                    <option value="prefer_not">Prefer not to say</option>
                   </select>
                   <input
                     data-testid="input-dob"
@@ -173,7 +173,7 @@ export default function Landing() {
             <div className="relative">
               <input
                 data-testid="input-password"
-                type={showPassword ? "text" : "password"} required placeholder="Пароль (мин. 6 символов)"
+                type={showPassword ? "text" : "password"} required placeholder="Password (min. 6 characters)"
                 value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
                 className="w-full px-4 py-3 pr-12 rounded-xl bg-muted border border-transparent focus:border-primary focus:bg-card outline-none transition-colors duration-200"
               />
@@ -182,7 +182,7 @@ export default function Landing() {
                 data-testid="toggle-password"
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors duration-200"
-                aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
@@ -192,7 +192,7 @@ export default function Landing() {
               disabled={submitting} type="submit"
               className="w-full btn-pill bg-primary text-primary-foreground shadow-lg shadow-primary/25 disabled:opacity-60"
             >
-              {submitting ? "..." : mode === "login" ? "Войти" : "Создать аккаунт"}
+              {submitting ? "..." : mode === "login" ? "Sign in" : "Create account"}
             </button>
             {mode === "login" && (
               <div className="text-center pt-1">
@@ -202,7 +202,7 @@ export default function Landing() {
                   onClick={openForgot}
                   className="text-sm text-primary hover:underline font-semibold"
                 >
-                  Забыли пароль?
+                  Forgot password?
                 </button>
               </div>
             )}
@@ -210,7 +210,7 @@ export default function Landing() {
 
           <div className="flex items-center gap-3 my-5">
             <div className="flex-1 h-px bg-border" />
-            <span className="text-xs text-muted-foreground uppercase tracking-widest">или</span>
+            <span className="text-xs text-muted-foreground uppercase tracking-widest">or</span>
             <div className="flex-1 h-px bg-border" />
           </div>
 
@@ -220,11 +220,11 @@ export default function Landing() {
             className="w-full btn-pill bg-card border border-border hover:bg-muted"
           >
             <Sparkles className="w-4 h-4 mr-2" />
-            Продолжить с Google
+            Continue with Google
           </button>
 
           <p className="text-xs text-muted-foreground mt-6 text-center leading-relaxed">
-            Продолжая, вы соглашаетесь с Правилами и Политикой конфиденциальности.
+            By continuing, you agree to the Terms and Privacy Policy.
           </p>
         </div>
       </div>
@@ -246,8 +246,8 @@ export default function Landing() {
                   <KeyRound className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-display font-black text-lg">Сброс пароля</h3>
-                  <p className="text-xs text-muted-foreground">{forgotStep === 1 ? "Введите ваш email" : "Введите код и новый пароль"}</p>
+                  <h3 className="font-display font-black text-lg">Reset password</h3>
+                  <p className="text-xs text-muted-foreground">{forgotStep === 1 ? "Enter your email" : "Enter code and new password"}</p>
                 </div>
               </div>
               <button
@@ -275,24 +275,24 @@ export default function Landing() {
                   onClick={requestOtp}
                   className="w-full btn-pill bg-primary text-primary-foreground disabled:opacity-60"
                 >
-                  {forgotBusy ? "..." : "Отправить код"}
+                  {forgotBusy ? "..." : "Send code"}
                 </button>
                 <p className="text-[11px] text-muted-foreground text-center">
-                  Служба доставки email в этой сборке МОКИРОВАНА — код будет показан на экране и авто-заполнен.
+                  Email delivery is MOCKED in this build — the code will be shown and auto-filled.
                 </p>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="text-xs px-3 py-2 rounded-lg bg-secondary text-secondary-foreground">
-                  Код для <b>{forgot.email}</b>. Не пришёл?{" "}
-                  <button onClick={() => setForgotStep(1)} className="underline font-semibold">Отправить снова</button>
+                  Code for <b>{forgot.email}</b>. Didn’t get it?{" "}
+                  <button onClick={() => setForgotStep(1)} className="underline font-semibold">Resend</button>
                 </div>
                 <input
                   data-testid="forgot-otp"
                   inputMode="numeric"
                   pattern="\d*"
                   maxLength={6}
-                  placeholder="Код из 6 цифр"
+                  placeholder="6-digit code"
                   value={forgot.otp}
                   onChange={(e) => setForgot({ ...forgot, otp: e.target.value.replace(/\D/g, "") })}
                   className="w-full px-4 py-3 rounded-xl bg-muted border border-transparent focus:border-primary focus:bg-background outline-none text-center tracking-[0.5em] font-display font-bold text-lg transition-colors duration-200"
@@ -301,7 +301,7 @@ export default function Landing() {
                   <input
                     data-testid="forgot-new-password"
                     type={forgotShowPw ? "text" : "password"}
-                    placeholder="Новый пароль (мин. 6)"
+                    placeholder="New password (min. 6)"
                     value={forgot.newPassword}
                     onChange={(e) => setForgot({ ...forgot, newPassword: e.target.value })}
                     className="w-full px-4 py-3 pr-12 rounded-xl bg-muted border border-transparent focus:border-primary focus:bg-background outline-none transition-colors duration-200"
@@ -311,7 +311,7 @@ export default function Landing() {
                     data-testid="forgot-toggle-password"
                     onClick={() => setForgotShowPw((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
-                    aria-label={forgotShowPw ? "Скрыть пароль" : "Показать пароль"}
+                    aria-label={forgotShowPw ? "Hide password" : "Show password"}
                   >
                     {forgotShowPw ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
@@ -322,7 +322,7 @@ export default function Landing() {
                   onClick={doReset}
                   className="w-full btn-pill bg-primary text-primary-foreground disabled:opacity-60"
                 >
-                  {forgotBusy ? "..." : "Установить новый пароль"}
+                  {forgotBusy ? "..." : "Set new password"}
                 </button>
               </div>
             )}

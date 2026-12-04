@@ -29,7 +29,7 @@ import { toast } from "sonner";
 const pad = (n) => String(n).padStart(2, "0");
 const fmtTime = (iso) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const RU_MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const RU_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 function dateLabel(iso, t) {
   const d = new Date(iso); const now = new Date();
   const yest = new Date(now); yest.setDate(now.getDate() - 1);
@@ -233,7 +233,7 @@ export default function ChatRoomPage() {
   const uploadAndSend = async (file, kind) => {
     if (!file) return;
     const maxMb = kind === 'image' ? 4 : 10;
-    if (file.size > maxMb * 1024 * 1024) return toast.error(`Файл слишком большой (макс ${maxMb} МБ)`);
+    if (file.size > maxMb * 1024 * 1024) return toast.error(`File too large (max ${maxMb} MB)`);
     setUploading(true);
     try {
       const data_url = await readFileAsDataUrl(file);
@@ -246,7 +246,7 @@ export default function ChatRoomPage() {
   const startRecording = async () => {
     if (recording || status.is_blocked) return;
     if (!soundPrefs.micEnabled) return toast.error(t("sound.mic_off"), { action: { label: t("sound.open_settings"), onClick: () => nav("/settings") } });
-    if (!navigator.mediaDevices?.getUserMedia) return toast.error("Микрофон недоступен");
+    if (!navigator.mediaDevices?.getUserMedia) return toast.error("Microphone unavailable");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
@@ -256,14 +256,14 @@ export default function ChatRoomPage() {
       mr.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         const blob = new Blob(chunksRef.current, { type: mime });
-        if (blob.size > 8 * 1024 * 1024) return toast.error("Запись слишком длинная");
+        if (blob.size > 8 * 1024 * 1024) return toast.error("Recording too long");
         const file = new File([blob], `voice-${Date.now()}.${mime.includes('webm') ? 'webm' : 'm4a'}`, { type: mime });
         await uploadAndSend(file, 'voice');
       };
       recorderRef.current = mr; mr.start();
       setRecording(true); setRecordSec(0);
       recordTimerRef.current = setInterval(() => setRecordSec((s) => { if (s + 1 >= 60) stopRecording(); return s + 1; }), 1000);
-    } catch { toast.error("Не удалось получить доступ к микрофону"); }
+    } catch { toast.error("Couldn’t access microphone"); }
   };
   const stopRecording = () => { clearInterval(recordTimerRef.current); setRecording(false); try { recorderRef.current?.stop(); } catch { /* noop */ } };
   const cancelRecording = () => { clearInterval(recordTimerRef.current); setRecording(false); try { const mr = recorderRef.current; if (mr) { mr.ondataavailable = null; mr.onstop = null; mr.stop(); } } catch { /* noop */ } chunksRef.current = []; };
@@ -623,7 +623,7 @@ export default function ChatRoomPage() {
           })())}
           {msgs.length === 0 && (
             <div className="text-center text-slate-400 text-sm py-16 px-4">
-              Первые {status.free_limit} сообщения бесплатны.
+              First {status.free_limit} messages are free.
             </div>
           )}
         </div>
@@ -726,7 +726,7 @@ export default function ChatRoomPage() {
           <button
             data-testid="scroll-to-bottom"
             onClick={() => scrollBottom()}
-            aria-label="К последним сообщениям"
+            aria-label="To latest messages"
             className="absolute right-4 bottom-24 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 active:scale-90 transition-transform"
             style={{ animation: "chatFabIn 180ms ease-out" }}
           >
@@ -744,7 +744,7 @@ export default function ChatRoomPage() {
               style={{ animation: "chatSheetIn 220ms cubic-bezier(0.2,0.9,0.3,1)" }}
             >
               <div className="flex items-center justify-between px-4 pt-4 pb-1">
-                <p className="text-sm font-semibold text-slate-700">Прикрепить</p>
+                <p className="text-sm font-semibold text-slate-700">Attach</p>
                 <button data-testid="tray-close" onClick={() => setShowTray(false)} className="p-1.5 rounded-full hover:bg-slate-100"><X className="w-4 h-4 text-slate-500" /></button>
               </div>
               {/* Drag handle */}
@@ -753,7 +753,7 @@ export default function ChatRoomPage() {
                 <TrayBtn testid="tray-gallery" label={t("chat.gift_gallery")}   onClick={() => { setShowTray(false); imgRef.current?.click(); }} bg="bg-violet-100 text-violet-600"><ImageIcon className="w-6 h-6" /></TrayBtn>
                 <TrayBtn testid="tray-video"   label={t("chat.gift_camera")}    onClick={() => { setShowTray(false); vidRef.current?.click(); }} bg="bg-emerald-100 text-emerald-600"><Video className="w-6 h-6" /></TrayBtn>
                 <TrayBtn testid="tray-file"    label={t("chat.gift_file")}      onClick={() => { setShowTray(false); fileRef.current?.click(); }} bg="bg-blue-100 text-blue-600"><FileIcon className="w-6 h-6" /></TrayBtn>
-                <TrayBtn testid="tray-location" label="Локация"                 onClick={shareLocation} bg="bg-rose-100 text-rose-600"><MapPin className="w-6 h-6" /></TrayBtn>
+                <TrayBtn testid="tray-location" label="Location"                 onClick={shareLocation} bg="bg-rose-100 text-rose-600"><MapPin className="w-6 h-6" /></TrayBtn>
                 <TrayBtn testid="tray-emoji"   label={t("chat.gift_emoji")}     onClick={() => { setShowTray(false); setShowEmoji(true); }} bg="bg-amber-100 text-amber-600"><Smile className="w-6 h-6" /></TrayBtn>
                 <TrayBtn testid="tray-gifts"   label={t("chat.gift_gifts")}     onClick={() => { setShowTray(false); setShowGifts(true); }} bg="bg-pink-100 text-pink-600"><Gift className="w-6 h-6" /></TrayBtn>
                 <TrayBtn testid="tray-lang"    label={t("chat.gift_translate")} onClick={() => { setShowTray(false); setShowLang(true); }} bg="bg-cyan-100 text-cyan-600"><Globe className="w-6 h-6" /></TrayBtn>
@@ -767,7 +767,7 @@ export default function ChatRoomPage() {
         <GiftPanel open={showGifts} onClose={() => setShowGifts(false)} onSend={sendGift} coins={status.coins} />
         <ChatMediaViewer m={viewMedia} onClose={closeMedia} />
         <LocationPicker open={showLocation} onClose={() => setShowLocation(false)} onSend={sendLocation} fallback={{ lat: user?.lat, lng: user?.lng }} coins={status.coins} cost={LOCATION_COST} busy={locBusy} />
-        <LanguageSheet open={showLang} onClose={() => setShowLang(false)} onSelect={async (l) => { const r = await setLang(l.code); setShowLang(false); if (r?.actualLang !== l.code) toast.error("Перевод недоступен, оставили русский"); else toast.success(`${l.flag} ${l.name}`); }} />
+        <LanguageSheet open={showLang} onClose={() => setShowLang(false)} onSelect={async (l) => { const r = await setLang(l.code); setShowLang(false); if (r?.actualLang !== l.code) toast.error("Translation unavailable, kept Russian"); else toast.success(`${l.flag} ${l.name}`); }} />
 
         {/* Block popup */}
         {showBlockPopup && (
@@ -780,11 +780,11 @@ export default function ChatRoomPage() {
               <p className="font-bold text-slate-900 text-lg leading-snug">{t("chat.limit_title")}</p>
               <p className="text-sm text-slate-500 mt-2">{t("chat.limit_body")}</p>
               <div className="mt-4 text-left space-y-1 text-xs text-slate-600 bg-slate-50 rounded-xl p-3">
-                <p className="font-semibold text-slate-800 mb-1">💰 Тарифы:</p>
-                <p>100 монет — 500 ₽</p>
-                <p>200 монет — 900 ₽</p>
-                <p>300 монет — 1 200 ₽</p>
-                <p>500 монет — 1 900 ₽</p>
+                <p className="font-semibold text-slate-800 mb-1">💰 Plans:</p>
+                <p>100 coins — 500 ₽</p>
+                <p>200 coins — 900 ₽</p>
+                <p>300 coins — 1 200 ₽</p>
+                <p>500 coins — 1 900 ₽</p>
               </div>
               <button data-testid="popup-buy" onClick={() => { setShowBlockPopup(false); nav('/premium'); }} className="mt-4 w-full py-3 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2">
                 <ShoppingBag className="w-4 h-4" /> {t("chat.buy_coins")}

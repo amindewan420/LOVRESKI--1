@@ -24,19 +24,19 @@ export default function PurchaseHistoryPage() {
   return (
     <MobileShell>
       <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl px-4 pt-4 pb-3 border-b border-border/50 flex items-center gap-2">
-        <button onClick={() => nav(-1)} className="text-sm text-muted-foreground">← Назад</button>
-        <h1 className="font-display font-black text-xl">История покупок</h1>
+        <button onClick={() => nav(-1)} className="text-sm text-muted-foreground">← Back</button>
+        <h1 className="font-display font-black text-xl">Purchase history</h1>
       </header>
 
       <div className="p-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="p-4 rounded-2xl bg-gradient-to-br from-accent/15 to-primary/10 border border-accent/30">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Всего куплено</p>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Total purchased</p>
             <p className="font-display font-black text-2xl mt-1 flex items-center gap-1">{totalCoins} <span className="text-lg">🪙</span></p>
           </div>
           <div className="p-4 rounded-2xl bg-card border border-border">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Всего потрачено</p>
-            <p className="font-display font-black text-2xl mt-1">{totalSpent.toLocaleString("ru")} ₽</p>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Total spent</p>
+            <p className="font-display font-black text-2xl mt-1">{totalSpent.toLocaleString("en-GB")} ₽</p>
           </div>
         </div>
 
@@ -45,8 +45,8 @@ export default function PurchaseHistoryPage() {
         ) : txs.length === 0 ? (
           <div className="text-center py-16">
             <Coins className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-            <p className="text-muted-foreground">Покупок пока нет</p>
-            <button onClick={() => nav("/premium")} className="mt-4 btn-pill bg-primary text-primary-foreground">Купить монеты</button>
+            <p className="text-muted-foreground">No purchases yet</p>
+            <button onClick={() => nav("/premium")} className="mt-4 btn-pill bg-primary text-primary-foreground">Buy coins</button>
           </div>
         ) : (
           <div className="space-y-2">
@@ -55,13 +55,13 @@ export default function PurchaseHistoryPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-bold text-lg flex items-center gap-1">+{t.coins} 🪙</p>
-                    <p className="text-sm text-muted-foreground">{t.amount_rub?.toLocaleString("ru")} ₽</p>
-                    <p className="text-[11px] text-muted-foreground mt-1">{new Date(t.created_at).toLocaleString("ru")}</p>
-                    {t.bank && <p className="text-[11px] text-muted-foreground">Оплачено через {t.bank}</p>}
+                    <p className="text-sm text-muted-foreground">{t.amount_rub?.toLocaleString("en-GB")} ₽</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">{new Date(t.created_at).toLocaleString("en-GB")}</p>
+                    {t.bank && <p className="text-[11px] text-muted-foreground">Paid via {t.bank}</p>}
                   </div>
                   <span className={`text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 ${t.status === "success" || t.status === "approved" ? "bg-emerald-500/15 text-emerald-500" : t.status === "failed" || t.status === "rejected" ? "bg-rose-500/15 text-rose-500" : "bg-amber-500/15 text-amber-500"}`}>
                     {t.status === "success" || t.status === "approved" ? <Check className="w-3 h-3" /> : t.status === "failed" || t.status === "rejected" ? <X className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                    {t.status === "success" || t.status === "approved" ? "Успешно" : t.status === "failed" || t.status === "rejected" ? "Ошибка" : "Ожидание"}
+                    {t.status === "success" || t.status === "approved" ? "Successful" : t.status === "failed" || t.status === "rejected" ? "Error" : "Pending"}
                   </span>
                 </div>
                 {(t.status === "failed" || t.status === "rejected") && (t.reject_reason || t.fail_reason) && (

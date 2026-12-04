@@ -130,7 +130,7 @@ export default function PremiumPage() {
                   <span className="font-display font-black text-3xl">{p.coins}</span>
                   <span className="text-xs text-muted-foreground">{t("premium.coins_unit")}</span>
                 </div>
-                <p className="text-lg font-bold text-primary mt-1">{p.price.toLocaleString("ru")} ₽</p>
+                <p className="text-lg font-bold text-primary mt-1">{p.price.toLocaleString("en-GB")} ₽</p>
                 <p className="text-[10px] text-muted-foreground mt-1">{(p.price / p.coins).toFixed(1)} {t("premium.per_coin")}</p>
               </button>
             ))}

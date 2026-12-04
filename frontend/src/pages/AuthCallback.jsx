@@ -30,10 +30,10 @@ export default function AuthCallback() {
         const { data } = await api.post("/auth/session", { session_id: sid });
         if (data.token) setToken(data.token);
         setUser(data.user);
-        toast.success(<span>Добро пожаловать, <Tx text={data.user.name} mode="name" />!</span>);
+        toast.success(<span>Welcome, <Tx text={data.user.name} mode="name" />!</span>);
         nav("/home", { replace: true, state: { user: data.user } });
       } catch (e) {
-        toast.error("Не удалось войти через Google");
+        toast.error("Google sign in failed");
         nav("/", { replace: true });
       }
     })();
@@ -41,7 +41,7 @@ export default function AuthCallback() {
 
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="animate-pulse text-muted-foreground">Вход...</div>
+      <div className="animate-pulse text-muted-foreground">Signing in...</div>
     </div>
   );
 }

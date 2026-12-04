@@ -43,13 +43,13 @@ export default function SettingsPage() {
         age_min: f.age_min ?? 18, age_max: f.age_max ?? 85,
         distance_mode: f.distance_mode || "unlimited", distance_km: f.distance_km ?? 50,
       }));
-      toast.success("Сохранено");
-    } catch { toast.error("Ошибка"); }
+      toast.success("Saved");
+    } catch { toast.error("Error"); }
   };
 
   const install = () => {
-    if (installed) return toast.info("Приложение уже установлено");
-    toast.info("Используйте меню браузера → «Установить приложение»");
+    if (installed) return toast.info("App already installed");
+    toast.info("Use your browser menu → «Install app”");
   };
 
   if (section) {
@@ -57,7 +57,7 @@ export default function SettingsPage() {
     return (
       <MobileShell>
         <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl px-4 pt-4 pb-3 border-b border-border/50 flex items-center gap-2">
-          <button data-testid="legal-back" onClick={() => setSection(null)} className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">← Назад</button>
+          <button data-testid="legal-back" onClick={() => setSection(null)} className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">← Back</button>
           <h1 className="font-display font-black text-xl truncate min-w-0 no-translate">{l.title}</h1>
         </header>
         <LegalDocView slug={section} />
@@ -92,7 +92,7 @@ export default function SettingsPage() {
           </Row>
           <div className="px-4 py-3" data-testid="age-range-block">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-slate-700">Возраст</span>
+              <span className="text-sm text-slate-700">Age</span>
               <span data-testid="age-range-label" className="text-sm font-semibold text-primary">
                 {form.age_min || 18}–{form.age_max || 85}
               </span>
@@ -106,7 +106,7 @@ export default function SettingsPage() {
               onValueChange={([a, b]) => setForm({ ...form, age_min: a, age_max: b })}
               onValueCommit={([a, b]) => save({ age_min: a, age_max: b })}
               data-testid="age-range-slider"
-              aria-label="Возраст"
+              aria-label="Age"
             />
             <div className="flex justify-between text-[10px] text-slate-400 mt-1.5">
               <span>18</span><span>85</span>
@@ -120,9 +120,9 @@ export default function SettingsPage() {
           {form.distance_mode === "limited" && (
             <div data-testid="distance-slider-row" className="px-4 py-3 border-t border-border">
               {!(form.lat && form.lng) && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 mb-2">📍 Разрешите доступ к геолокации для использования фильтра расстояния</p>
+                <p className="text-xs text-amber-600 dark:text-amber-400 mb-2">📍 Allow location access to use distance filter</p>
               )}
-              <p data-testid="distance-label" className="text-sm font-semibold mb-1">В радиусе: {form.distance_km ?? 50} км</p>
+              <p data-testid="distance-label" className="text-sm font-semibold mb-1">Within: {form.distance_km ?? 50} km</p>
               <input
                 data-testid="distance-slider"
                 type="range" min={0} max={2000} step={10}
@@ -132,7 +132,7 @@ export default function SettingsPage() {
                 onTouchEnd={() => save({ distance_km: form.distance_km ?? 50 })}
                 className="w-full accent-primary"
               />
-              <div className="flex justify-between text-[10px] text-muted-foreground mt-1"><span>0 км</span><span>2000 км</span></div>
+              <div className="flex justify-between text-[10px] text-muted-foreground mt-1"><span>0 km</span><span>2000 km</span></div>
             </div>
           )}
         </Section>
@@ -228,14 +228,14 @@ export default function SettingsPage() {
               <span className="no-translate">{d.title}</span><ChevronRight className="w-4 h-4 shrink-0" />
             </button>
           ))}
-          {legalError && <p className="text-xs text-muted-foreground py-2">Не удалось загрузить документы</p>}
+          {legalError && <p className="text-xs text-muted-foreground py-2">Failed to load documents</p>}
         </Section>
 
         <button data-testid="btn-install" onClick={install} className="w-full btn-pill bg-primary text-primary-foreground"><Download className="w-4 h-4 mr-2" /> {installed ? t("settings.installed") : t("settings.install")}</button>
 
         <button onClick={async () => { await logout(); nav("/"); }} className="w-full btn-pill bg-muted"><LogOut className="w-4 h-4 mr-2" /> {t("settings.logout")}</button>
       </div>
-      <LanguageSheet open={showLang} onClose={() => setShowLang(false)} onSelect={async (l) => { const r = await setLang(l.code); setShowLang(false); if (r?.actualLang !== l.code) toast.error("Перевод недоступен, оставили русский"); else toast.success(`${l.flag} ${l.name}`); }} />
+      <LanguageSheet open={showLang} onClose={() => setShowLang(false)} onSelect={async (l) => { const r = await setLang(l.code); setShowLang(false); if (r?.actualLang !== l.code) toast.error("Translation unavailable, kept Russian"); else toast.success(`${l.flag} ${l.name}`); }} />
     </MobileShell>
   );
 }
@@ -266,17 +266,17 @@ function RefundForm() {
     const err = receiptFileError(file);
     if (err) { toast.error(t(err, { mb: RECEIPT_MAX_MB })); return; }
     setFileName(file.name);
-    readReceipt(file).then(setReceipt).catch(() => toast.error("Не удалось прочитать файл"));
+    readReceipt(file).then(setReceipt).catch(() => toast.error("Failed to read file"));
   };
   const valid = f.full_name.trim() && f.email.trim() && f.reason.trim() && receipt;
   const submit = async () => {
-    if (!valid) return toast.error("Заполните все поля и приложите чек");
+    if (!valid) return toast.error("Fill in all fields and attach the receipt");
     setBusy(true);
     try {
       await api.post("/support/refund", { ...f, receipt_data_url: receipt });
       setDone(true);
     } catch (e) {
-      toast.error(e.response?.data?.detail || "Ошибка");
+      toast.error(e.response?.data?.detail || "Error");
     } finally { setBusy(false); }
   };
   if (done) return (

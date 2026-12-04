@@ -36,7 +36,7 @@ const AppCard = ({ s, onLongPress }) => {
       className="p-3 rounded-xl bg-card border border-border flex items-center justify-between select-none overflow-hidden active:scale-[0.99] transition-transform"
       style={{ WebkitTouchCallout: "none" }}>
       <div>
-        <p className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString("ru")}</p>
+        <p className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString("en-GB")}</p>
         {s.message && <p className="text-xs mt-1">{s.message}</p>}
         {s.status === "rejected" && s.reject_reason && <p className="text-[11px] text-rose-500 mt-1">{t("apps.reason")} {s.reject_reason}</p>}
       </div>
@@ -47,7 +47,7 @@ const AppCard = ({ s, onLongPress }) => {
   );
 };
 
-// "Мои заявки" — long-press a card → Delete → confirm → hidden for this user only (soft delete).
+// "My requests" — long-press a card → Delete → confirm → hidden for this user only (soft delete).
 export const MyApplications = ({ items, onRemoved }) => {
   const { t } = useI18n();
   const [menu, setMenu] = useState(null);

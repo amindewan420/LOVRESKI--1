@@ -56,7 +56,7 @@ async def login(body: LoginBody):
     lock_key = f"user:{body.email.lower()}"
     left = await lockout_remaining(lock_key)
     if left:
-        raise HTTPException(status_code=429, detail=f"Слишком много попыток. Попробуйте через {left // 60 + 1} мин.")
+        raise HTTPException(status_code=429, detail=f"Too many attempts. Try again in {left // 60 + 1} min.")
     user = await db.users.find_one({"email": body.email.lower()})
     if not user:
         raise HTTPException(status_code=404, detail="Account not found. Please sign up first.")
@@ -65,14 +65,14 @@ async def login(body: LoginBody):
         raise HTTPException(status_code=401, detail="Incorrect password")
     await clear_failed_logins(lock_key)
     if user.get('deactivated'):
-        raise HTTPException(status_code=403, detail="Аккаунт деактивирован. Обратитесь в поддержку.")
+        raise HTTPException(status_code=403, detail="Account deactivated. Contact support.")
     banned_until = user.get('banned_until')
     if banned_until:
         try:
             bu = datetime.fromisoformat(str(banned_until).replace('Z', '+00:00'))
             if bu.tzinfo is None: bu = bu.replace(tzinfo=timezone.utc)
             if bu > now_utc():
-                raise HTTPException(status_code=403, detail=f"Аккаунт заблокирован до {bu.strftime('%Y-%m-%d %H:%M UTC')}. Причина: {user.get('ban_reason','')}")
+                raise HTTPException(status_code=403, detail=f"Account blocked until {bu.strftime('%Y-%m-%d %H:%M UTC')}. Reason: {user.get('ban_reason','')}")
         except HTTPException:
             raise
         except Exception:
@@ -111,7 +111,7 @@ async def forgot_password(body: ForgotBody):
             "expires_at": iso(now_utc() + timedelta(minutes=10)),
         })
     # MOCKED: no email sending — return OTP directly so the UI can auto-fill it.
-    return {"ok": True, "dev_otp": otp if user else None, "message": "OTP отправлен (в этой сборке возвращается в ответе для авто-заполнения)"}
+    return {"ok": True, "dev_otp": otp if user else None, "message": "OTP sent (in this build it’s returned in the response for auto-fill)"}
 
 @api.post("/auth/reset")
 async def reset_password(body: ResetBody):

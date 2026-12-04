@@ -9,8 +9,8 @@ import { getCurrentPosition, distanceKm, fmtDistance, googleMapsUrl } from "@/li
 export default function LocationLinkPage() {
   const { token } = useParams();
   const { t: rawT } = useI18n();
-  const FALLBACK = { "chat.loc_link_expired": "Срок действия ссылки на локацию истёк", "chat.loc_link_missing": "Ссылка не найдена",
-    "chat.loc_distance": "Расстояние до вас: {d}", "chat.location_open": "Открыть в Google Картах" };
+  const FALLBACK = { "chat.loc_link_expired": "Link expired", "chat.loc_link_missing": "Link not found",
+    "chat.loc_distance": "Distance from you: {d}", "chat.location_open": "Open in Google Maps" };
   const t = (k) => { const v = rawT(k); return v === k ? FALLBACK[k] || k : v; };
   const [st, setSt] = useState({ loading: true });
 

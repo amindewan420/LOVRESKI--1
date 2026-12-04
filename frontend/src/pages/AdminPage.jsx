@@ -14,21 +14,21 @@ import { CallsTab } from "@/components/admin/CallsTab";
 // Format bytes for human readability
 const fmtBytes = (b) => {
   if (!b && b !== 0) return "—";
-  if (b < 1024) return `${b} Б`;
-  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} КБ`;
-  if (b < 1024 * 1024 * 1024) return `${(b / 1024 / 1024).toFixed(2)} МБ`;
-  return `${(b / 1024 / 1024 / 1024).toFixed(2)} ГБ`;
+  if (b < 1024) return `${b} B`;
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+  if (b < 1024 * 1024 * 1024) return `${(b / 1024 / 1024).toFixed(2)} MB`;
+  return `${(b / 1024 / 1024 / 1024).toFixed(2)} GB`;
 };
 
 const KIND_LABELS = {
-  profile_photo: "Фото профиля",
-  chat_image: "Чат — фото",
-  chat_voice: "Чат — голосовые",
-  chat_video: "Чат — видео",
-  chat_file: "Чат — файлы",
-  support_receipt: "Чеки оплаты",
-  refund_receipt: "Чеки возврата",
-  other: "Прочее",
+  profile_photo: "Profile photo",
+  chat_image: "Chat — photo",
+  chat_voice: "Chat — voice",
+  chat_video: "Chat — video",
+  chat_file: "Chat — files",
+  support_receipt: "Payment receipts",
+  refund_receipt: "Refund receipts",
+  other: "Other",
 };
 
 const KIND_COLORS = {
@@ -120,65 +120,65 @@ export default function AdminPage() {
       // Storage usage — best-effort
       try { const st = await api.get("/admin/storage"); setStorage(st.data || null); } catch { /* noop */ }
       try { const cl = await api.get("/admin/storage/cleanup-log"); setCleanupLog(cl.data || []); } catch { /* noop */ }
-    } catch (e) { toast.error("Требуются права администратора"); nav("/home"); }
+    } catch (e) { toast.error("Administrator rights required"); nav("/home"); }
   };
 
   // ─── Storage cleanup (manual trigger) ───────────────────────────────
   const runCleanup = async () => {
-    if (!window.confirm("Удалить осиротевшие файлы старше 7 дней?")) return;
+    if (!window.confirm("Delete orphaned files older than 7 days?")) return;
     setCleaning(true);
     try {
       const { data } = await api.post("/admin/storage/cleanup");
-      toast.success(`Очистка завершена: удалено ${data.deleted_files} файлов, освобождено ${fmtBytes(data.freed_bytes)}`);
+      toast.success(`Cleanup complete: deleted ${data.deleted_files} files, freed ${fmtBytes(data.freed_bytes)}`);
       const [st, cl] = await Promise.all([api.get("/admin/storage"), api.get("/admin/storage/cleanup-log")]);
       setStorage(st.data); setCleanupLog(cl.data || []);
     } catch (e) {
-      toast.error(e.response?.data?.detail || "Ошибка очистки");
+      toast.error(e.response?.data?.detail || "Cleanup error");
     } finally { setCleaning(false); }
   };
 
   // ─── One-time GridFS → S3 migration ─────────────────────────────────
   const runMigrate = async () => {
-    if (!window.confirm("Перенести ВСЕ файлы из GridFS в S3 (Timeweb)? Старые ссылки продолжат работать.")) return;
+    if (!window.confirm("Move ALL files from GridFS to S3 (Timeweb)? Old links will keep working.")) return;
     setMigrating(true);
     try {
       const { data } = await api.post("/admin/migrate/s3");
-      toast.success(`Миграция завершена: ${data.migrated} перенесено, ${data.skipped} уже были, ошибок: ${data.failed}`);
+      toast.success(`Migration complete: ${data.migrated} migrated, ${data.skipped} already existed, errors: ${data.failed}`);
       const st = await api.get("/admin/storage");
       setStorage(st.data);
     } catch (e) {
-      toast.error(e.response?.data?.detail || "Ошибка миграции");
+      toast.error(e.response?.data?.detail || "Migration error");
     } finally { setMigrating(false); }
   };
 
   // ─── Deduct coins ───────────────────────────────────────────────────
   const submitDeduct = async () => {
     const coins = parseInt(deductAmt, 10);
-    if (!coins || coins <= 0) return toast.error("Введите положительное число монет");
-    if (!deductReason.trim()) return toast.error("Причина обязательна");
-    if (!window.confirm(`Списать ${coins} монет у ${deductTarget.name}?`)) return;
+    if (!coins || coins <= 0) return toast.error("Enter a positive coin amount");
+    if (!deductReason.trim()) return toast.error("Reason required");
+    if (!window.confirm(`Deduct ${coins} coins from ${deductTarget.name}?`)) return;
     try {
       const { data } = await api.post("/admin/users/deduct-coins", { user_id: deductTarget.user_id, coins, reason: deductReason.trim() });
-      toast.success(`✅ Списано ${data.deducted} · Баланс: ${data.new_balance}`);
+      toast.success(`✅ Deducted ${data.deducted} · Balance: ${data.new_balance}`);
       setDeductTarget(null); setDeductAmt(""); setDeductReason(""); load();
-    } catch (e) { toast.error(e.response?.data?.detail || "Ошибка"); }
+    } catch (e) { toast.error(e.response?.data?.detail || "Error"); }
   };
 
   // ─── Moderation (warn / ban7 / deactivate) ──────────────────────────
   const submitModAction = async () => {
     if (!modAction) return;
-    if (!modReason.trim()) return toast.error("Причина обязательна");
+    if (!modReason.trim()) return toast.error("Reason required");
     const { kind, user_id } = modAction;
     const url = kind === "warn" ? `/admin/users/${user_id}/warn`
       : kind === "ban" ? `/admin/users/${user_id}/ban7`
       : `/admin/users/${user_id}/deactivate-permanent`;
     const body = { reason: modReason.trim(), days: modDays };
-    if (kind === "deactivate" && !window.confirm(`Навсегда деактивировать ${modAction.user_name}? Пользователь потеряет доступ.`)) return;
+    if (kind === "deactivate" && !window.confirm(`Deactivate permanently ${modAction.user_name}? User will lose access.`)) return;
     try {
       await api.post(url, body);
-      toast.success(kind === "warn" ? "⚠️ Предупреждение отправлено" : kind === "ban" ? `🚫 Заблокирован на ${modDays} дн.` : "🛑 Аккаунт деактивирован");
+      toast.success(kind === "warn" ? "⚠️ Warning sent" : kind === "ban" ? `🚫 Banned for ${modDays} days` : "🛑 Account deactivated");
       setModAction(null); setModReason(""); load();
-    } catch (e) { toast.error(e.response?.data?.detail || "Ошибка"); }
+    } catch (e) { toast.error(e.response?.data?.detail || "Error"); }
   };
 
   // ─── Legal docs ─────────────────────────────────────────────────────
@@ -186,18 +186,18 @@ export default function AdminPage() {
     if (!legalEdit) return;
     const { slug, title, body, isNew } = legalEdit;
     if (!/^[a-z0-9_-]+$/.test(slug)) return toast.error("Slug: a-z 0-9 - _");
-    if (!title.trim() || !body.trim()) return toast.error("Заполните все поля");
+    if (!title.trim() || !body.trim()) return toast.error("Fill in all fields");
     try {
       if (isNew) await api.post("/admin/legal", { slug, title, body });
       else await api.put(`/admin/legal/${slug}`, { slug, title, body });
-      toast.success("Сохранено — уже видно пользователям"); setLegalEdit(null); load();
-    } catch (e) { toast.error(e.response?.data?.detail || "Ошибка"); }
+      toast.success("Saved — already visible to users"); setLegalEdit(null); load();
+    } catch (e) { toast.error(e.response?.data?.detail || "Error"); }
   };
   const removeLegal = async (d) => {
-    const msg = d.has_builtin ? `Удалить вашу версию «${d.title}» и вернуть встроенный текст?` : `Удалить документ "${d.slug}"?`;
+    const msg = d.has_builtin ? `Delete your version “${d.title}» and restore the built-in text?` : `Delete document "${d.slug}"?`;
     if (!window.confirm(msg)) return;
-    try { await api.delete(`/admin/legal/${d.slug}`); toast.success(d.has_builtin ? "Возвращён встроенный текст" : "Удалено"); load(); }
-    catch (e) { toast.error(e.response?.data?.detail || "Ошибка"); }
+    try { await api.delete(`/admin/legal/${d.slug}`); toast.success(d.has_builtin ? "Built-in text restored" : "Deleted"); load(); }
+    catch (e) { toast.error(e.response?.data?.detail || "Error"); }
   };
 
   const openApprove = (s) => { setModal({ kind: "approve", submission: s }); setCoinAmt(""); setModalReason(""); };
@@ -205,59 +205,59 @@ export default function AdminPage() {
 
   const doApprove = async () => {
     const coins = parseInt(coinAmt, 10);
-    if (!coins || coins <= 0) return toast.error("Введите положительное число монет");
-    if (!modalReason.trim()) return toast.error("Причина обязательна");
-    if (!window.confirm(`Начислить ${coins} монет пользователю ${modal.submission.user_name}?`)) return;
+    if (!coins || coins <= 0) return toast.error("Enter a positive coin amount");
+    if (!modalReason.trim()) return toast.error("Reason required");
+    if (!window.confirm(`Credit ${coins} coins to user ${modal.submission.user_name}?`)) return;
     try {
       await api.post(`/admin/support/${modal.submission.submission_id}/approve`, { coins, reason: modalReason });
-      toast.success(`✅ ${coins} монет начислено · Premium активирован`);
+      toast.success(`✅ ${coins} coins credited · Premium activated`);
       setModal(null); load();
-    } catch (e) { toast.error(e.response?.data?.detail || "Ошибка"); }
+    } catch (e) { toast.error(e.response?.data?.detail || "Error"); }
   };
 
   const doReject = async () => {
-    if (!modalReason.trim()) return toast.error("Причина обязательна");
+    if (!modalReason.trim()) return toast.error("Reason required");
     try {
       await api.post(`/admin/support/${modal.submission.submission_id}/reject`, { reason: modalReason });
-      toast.success("Чек отклонён");
+      toast.success("Receipt declined");
       setModal(null); load();
-    } catch (e) { toast.error(e.response?.data?.detail || "Ошибка"); }
+    } catch (e) { toast.error(e.response?.data?.detail || "Error"); }
   };
 
   const revealSbp = async () => {
-    if (!window.confirm("Показать полный SBP номер? Это действие будет зарегистрировано в логах аудита.")) return;
+    if (!window.confirm("Show full SBP number? This action will be logged in the audit.")) return;
     try {
       const { data } = await api.get("/admin/settings/reveal");
       setSbpRevealed(data.sbp_phone);
       // Auto-hide after 15 seconds for shoulder-surfing protection
       setTimeout(() => setSbpRevealed(null), 15000);
-    } catch { toast.error("Не удалось получить номер"); }
+    } catch { toast.error("Couldn’t get number"); }
   };
 
   const saveSbpPhone = async () => {
-    if (!/^\+?\d{10,15}$/.test(sbpPhoneInput.replace(/[\s()-]/g, ""))) return toast.error("Неверный формат телефона");
+    if (!/^\+?\d{10,15}$/.test(sbpPhoneInput.replace(/[\s()-]/g, ""))) return toast.error("Invalid phone format");
     await api.put("/admin/settings", { sbp_phone: sbpPhoneInput.trim() });
-    toast.success("SBP номер обновлён — изменения применятся ко всем будущим платежам");
+    toast.success("SBP Number updated — changes apply to all future payments");
     setSbpPhoneInput("");
     load();
   };
 
   const act = async (tx_id, action) => {
-    const reason = action === "reject" ? window.prompt("Причина отказа:", "Платёж не найден") : null;
+    const reason = action === "reject" ? window.prompt("Rejection reason:", "Payment not found") : null;
     if (action === "reject" && !reason) return;
     await api.post(`/admin/payments/${tx_id}`, { action, reason });
-    toast.success(action === "approve" ? "Одобрено" : "Отклонено"); load();
+    toast.success(action === "approve" ? "Approved" : "Rejected"); load();
   };
   const deactivate = async (uid) => {
-    if (!window.confirm("Удалить пользователя навсегда?")) return;
-    await api.post(`/admin/users/${uid}/deactivate`); toast.success("Пользователь удалён"); load();
+    if (!window.confirm("Delete this user permanently?")) return;
+    await api.post(`/admin/users/${uid}/deactivate`); toast.success("User deleted"); load();
   };
 
   const chartData = () => {
     if (!stats) return [];
     if (period === "daily") return stats.daily.map((c, i) => ({ label: `${i}:00`, count: c, revenue: stats.revenue_daily[i] }));
-    if (period === "monthly") return stats.monthly.map((c, i) => ({ label: `-${29-i}д`, count: c, revenue: stats.revenue_monthly[i] }));
-    return stats.yearly.map((c, i) => ({ label: ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"][i], count: c, revenue: stats.revenue_yearly[i] }));
+    if (period === "monthly") return stats.monthly.map((c, i) => ({ label: `-${29-i}d`, count: c, revenue: stats.revenue_monthly[i] }));
+    return stats.yearly.map((c, i) => ({ label: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][i], count: c, revenue: stats.revenue_yearly[i] }));
   };
 
   return (
@@ -266,7 +266,7 @@ export default function AdminPage() {
         <Shield className="w-6 h-6 text-primary" />
         <h1 className="font-display font-black text-xl sm:text-2xl">Lovreski Admin</h1>
         <div className="ml-auto flex gap-2">
-          <button data-testid="admin-logout-btn" onClick={async () => { await adminLogout(); nav("/admin/login", { replace: true }); }} className="text-sm px-4 py-1.5 rounded-full bg-rose-500 text-white font-semibold hover:bg-rose-600 transition-colors"><LogOut className="w-4 h-4 inline mr-1" /> Выйти</button>
+          <button data-testid="admin-logout-btn" onClick={async () => { await adminLogout(); nav("/admin/login", { replace: true }); }} className="text-sm px-4 py-1.5 rounded-full bg-rose-500 text-white font-semibold hover:bg-rose-600 transition-colors"><LogOut className="w-4 h-4 inline mr-1" /> Log out</button>
         </div>
       </header>
 
@@ -276,11 +276,11 @@ export default function AdminPage() {
         {tab === "dashboard" && stats && (
           <div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-              <Stat title="Всего пользователей" value={stats.total_users} icon={Users} />
+              <Stat title="Total users" value={stats.total_users} icon={Users} />
               <Stat title="Premium" value={stats.premium_users} icon={Crown} accent />
-              <Stat title="Выручка" value={`${stats.revenue.toLocaleString("ru")} ₽`} icon={TrendingUp} />
-              <Stat title="Ожидают" value={stats.pending} icon={Clock} />
-              <Stat title="Одобрено в этом месяце" value={stats.approved_month} icon={Check} />
+              <Stat title="Revenue" value={`${stats.revenue.toLocaleString("en-GB")} ₽`} icon={TrendingUp} />
+              <Stat title="Pending" value={stats.pending} icon={Clock} />
+              <Stat title="Approved this month" value={stats.approved_month} icon={Check} />
             </div>
 
             {/* GridFS Storage widget */}
@@ -288,10 +288,10 @@ export default function AdminPage() {
               <div className="bg-card border border-border rounded-2xl p-5 mb-6" data-testid="admin-storage-widget">
                 <div className="flex flex-wrap items-center justify-between mb-3">
                   <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                    <Database className="w-5 h-5" /> Хранилище (GridFS)
+                    <Database className="w-5 h-5" /> Storage (GridFS)
                   </h3>
                   <span className="text-sm text-muted-foreground" data-testid="admin-storage-total">
-                    Всего: <strong>{fmtBytes(storage.total_bytes)}</strong> · {storage.total_files} файлов
+                    Total: <strong>{fmtBytes(storage.total_bytes)}</strong> · {storage.total_files} files
                   </span>
                 </div>
                 {/* Stacked bar */}
@@ -322,7 +322,7 @@ export default function AdminPage() {
                   ))}
                 </div>
                 {storage.by_kind.length === 0 && (
-                  <p className="text-sm text-muted-foreground text-center py-4">Файлов пока нет.</p>
+                  <p className="text-sm text-muted-foreground text-center py-4">No files yet.</p>
                 )}
 
                 {/* Cleanup controls + last run */}
@@ -331,8 +331,8 @@ export default function AdminPage() {
                     {cleanupLog.length > 0 ? (() => {
                       const r = cleanupLog[0];
                       const dt = new Date(r.started_at);
-                      return <>Последняя очистка: {dt.toLocaleDateString("ru")} {dt.toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" })} · удалено {r.deleted_files} · освобождено {fmtBytes(r.freed_bytes)}</>;
-                    })() : "Автоочистка: ежедневно в 03:00 UTC (файлы старше 7 дней)"}
+                      return <>Last cleanup: {dt.toLocaleDateString("en-GB")} {dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · deleted {r.deleted_files} · freed {fmtBytes(r.freed_bytes)}</>;
+                    })() : "Auto-cleanup: daily at 03:00 UTC (files older than 7 days)"}
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -341,7 +341,7 @@ export default function AdminPage() {
                       disabled={cleaning}
                       className="px-4 py-1.5 rounded-full text-xs font-semibold bg-muted hover:bg-muted/70 text-foreground disabled:opacity-50 flex items-center gap-1.5"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> {cleaning ? "Очистка..." : "Очистить сейчас"}
+                      <Trash2 className="w-3.5 h-3.5" /> {cleaning ? "Cleaning…" : "Clean now"}
                     </button>
                   </div>
                 </div>
@@ -351,11 +351,11 @@ export default function AdminPage() {
                   <div className="mt-3 pt-3 border-t border-border/60" data-testid="storage-stores">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="text-xs text-muted-foreground">
-                        Хранилища: <strong>GridFS</strong> {storage.stores.gridfs.files} файлов · {fmtBytes(storage.stores.gridfs.bytes)}
+                        Storages: <strong>GridFS</strong> {storage.stores.gridfs.files} files · {fmtBytes(storage.stores.gridfs.bytes)}
                         <span className="mx-1.5">·</span>
                         <strong>S3 (Timeweb)</strong> {storage.stores.s3?.configured
-                          ? `${storage.stores.s3.files} файлов · ${fmtBytes(storage.stores.s3.bytes)}${storage.stores.s3.bucket ? ` · bucket ${storage.stores.s3.bucket.slice(0,10)}…` : ""}`
-                          : <span className="text-amber-600">не настроен</span>}
+                          ? `${storage.stores.s3.files} files · ${fmtBytes(storage.stores.s3.bytes)}${storage.stores.s3.bucket ? ` · bucket ${storage.stores.s3.bucket.slice(0,10)}…` : ""}`
+                          : <span className="text-amber-600">not set up</span>}
                       </div>
                       {storage.stores.s3?.configured && storage.stores.gridfs.files > 0 && (
                         <button
@@ -364,7 +364,7 @@ export default function AdminPage() {
                           onClick={runMigrate}
                           className="px-4 py-1.5 rounded-full text-xs font-semibold bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50"
                         >
-                          {migrating ? "Миграция..." : "⇪ Перенести всё в S3"}
+                          {migrating ? "Migrating…" : "⇪ ⇪ Move all to S3"}
                         </button>
                       )}
                     </div>
@@ -375,16 +375,16 @@ export default function AdminPage() {
 
             <div className="bg-card border border-border rounded-2xl p-5">
               <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
-                <h3 className="font-display font-bold text-lg">Аналитика</h3>
+                <h3 className="font-display font-bold text-lg">Analytics</h3>
                 <div className="flex gap-2">
                   <div className="flex bg-muted rounded-full p-1">
                     {["daily","monthly","yearly"].map(p => (
-                      <button key={p} onClick={() => setPeriod(p)} className={`px-3 py-1 text-xs font-semibold rounded-full ${period === p ? "bg-card shadow" : "text-muted-foreground"}`}>{{daily:"День",monthly:"Месяц",yearly:"Год"}[p]}</button>
+                      <button key={p} onClick={() => setPeriod(p)} className={`px-3 py-1 text-xs font-semibold rounded-full ${period === p ? "bg-card shadow" : "text-muted-foreground"}`}>{{daily:"Day",monthly:"Month",yearly:"Year"}[p]}</button>
                     ))}
                   </div>
                   <div className="flex bg-muted rounded-full p-1">
-                    <button onClick={() => setMode("revenue")} className={`px-3 py-1 text-xs font-semibold rounded-full ${mode === "revenue" ? "bg-card shadow" : "text-muted-foreground"}`}>💰 Выручка</button>
-                    <button onClick={() => setMode("count")} className={`px-3 py-1 text-xs font-semibold rounded-full ${mode === "count" ? "bg-card shadow" : "text-muted-foreground"}`}>👥 Кол-во</button>
+                    <button onClick={() => setMode("revenue")} className={`px-3 py-1 text-xs font-semibold rounded-full ${mode === "revenue" ? "bg-card shadow" : "text-muted-foreground"}`}>💰 Revenue</button>
+                    <button onClick={() => setMode("count")} className={`px-3 py-1 text-xs font-semibold rounded-full ${mode === "count" ? "bg-card shadow" : "text-muted-foreground"}`}>👥 Count</button>
                   </div>
                 </div>
               </div>
@@ -415,7 +415,7 @@ export default function AdminPage() {
           <div>
             <div className="flex flex-wrap gap-2 mb-4 items-center">
               <div className="flex bg-muted rounded-full p-1">
-                {[{k:"all",l:"Все"},{k:"pending",l:"Ожидают"},{k:"approved",l:"Одобрены"},{k:"rejected",l:"Отклонены"}].map((s) => (
+                {[{k:"all",l:"All"},{k:"pending",l:"Pending"},{k:"approved",l:"Approved"},{k:"rejected",l:"Rejected"}].map((s) => (
                   <button key={s.k} data-testid={`pay-filter-${s.k}`} onClick={() => setPayStatus(s.k)}
                     className={`px-4 py-1.5 rounded-full text-xs font-semibold ${payStatus === s.k ? "bg-card shadow" : "text-muted-foreground"}`}>
                     {s.l}
@@ -424,7 +424,7 @@ export default function AdminPage() {
               </div>
               <div className="flex items-center gap-2 bg-muted rounded-full px-3 py-1.5 flex-1 min-w-[180px] md:max-w-xs">
                 <SearchIcon className="w-4 h-4 text-muted-foreground" />
-                <input data-testid="pay-search" value={payQ} onChange={(e) => setPayQ(e.target.value)} placeholder="Имя или email…"
+                <input data-testid="pay-search" value={payQ} onChange={(e) => setPayQ(e.target.value)} placeholder="Name or email…"
                   className="flex-1 bg-transparent outline-none text-sm" />
               </div>
             </div>
@@ -446,7 +446,7 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-muted-foreground">{new Date(t.created_at).toLocaleDateString("ru")}</span>
+                      <span className="text-[11px] text-muted-foreground">{new Date(t.created_at).toLocaleDateString("en-GB")}</span>
                       <span className={`text-[11px] px-2 py-0.5 rounded-full ${t.status === "approved" ? "bg-emerald-500/15 text-emerald-500" : t.status === "rejected" ? "bg-rose-500/15 text-rose-500" : "bg-amber-500/15 text-amber-500"}`}>{t.status}</span>
                       {t.status === "pending" && (
                         <div className="flex gap-2 ml-auto">
@@ -457,12 +457,12 @@ export default function AdminPage() {
                     </div>
                   </div>
                 ))}
-              {payments.length === 0 && <p className="text-center text-muted-foreground py-8">Нет платежей</p>}
+              {payments.length === 0 && <p className="text-center text-muted-foreground py-8">No payments</p>}
             </div>
             <div className="hidden md:block bg-card border border-border rounded-2xl overflow-hidden">
               <table className="w-full text-sm">
                 <thead className="bg-muted text-left">
-                  <tr><th className="p-3">Пользователь</th><th className="p-3">Пакет</th><th className="p-3">Сумма</th><th className="p-3">Дата</th><th className="p-3">Статус</th><th className="p-3">Действие</th></tr>
+                  <tr><th className="p-3">User</th><th className="p-3">Package</th><th className="p-3">Amount</th><th className="p-3">Date</th><th className="p-3">Relationship status</th><th className="p-3">Action</th></tr>
                 </thead>
                 <tbody>
                   {payments
@@ -480,7 +480,7 @@ export default function AdminPage() {
                       </td>
                       <td className="p-3">{t.coins} 💰</td>
                       <td className="p-3 font-bold">{t.amount_rub} ₽</td>
-                      <td className="p-3 text-xs">{new Date(t.created_at).toLocaleDateString("ru")}</td>
+                      <td className="p-3 text-xs">{new Date(t.created_at).toLocaleDateString("en-GB")}</td>
                       <td className="p-3"><span className={`text-xs px-2 py-1 rounded-full ${t.status === "approved" ? "bg-emerald-500/15 text-emerald-500" : t.status === "rejected" ? "bg-rose-500/15 text-rose-500" : "bg-amber-500/15 text-amber-500"}`}>{t.status}</span></td>
                       <td className="p-3">
                         {t.status === "pending" && (
@@ -492,7 +492,7 @@ export default function AdminPage() {
                       </td>
                     </tr>
                   ))}
-                  {payments.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">Нет платежей</td></tr>}
+                  {payments.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">No payments</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -510,19 +510,19 @@ export default function AdminPage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-bold">{r.user?.name}, {r.user?.age}</p>
                     <p className="text-xs text-muted-foreground truncate">{r.user?.email || r.target_user}</p>
-                    <p className="text-xs mt-0.5"><b>Жалоб: {r.count}</b> · {new Date(r.last).toLocaleDateString("ru")}</p>
+                    <p className="text-xs mt-0.5"><b>Reports: {r.count}</b> · {new Date(r.last).toLocaleDateString("en-GB")}</p>
                     <p className="text-xs mt-1 italic line-clamp-2">{r.reasons.slice(0, 3).join(" · ")}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button data-testid={`report-view-${r.target_user}`} onClick={() => nav(`/profile/${r.target_user}`)} className="btn-pill bg-muted text-xs !py-1.5 !px-3">👁 Профиль</button>
-                  <button data-testid={`report-warn-${r.target_user}`} onClick={() => { setModAction({ kind: "warn", user_id: r.target_user, user_name: r.user?.name }); setModReason(r.reasons?.[0] || ""); }} className="btn-pill bg-amber-500 text-white text-xs !py-1.5 !px-3"><AlertTriangle className="w-3.5 h-3.5 mr-1" /> Предупредить</button>
-                  <button data-testid={`report-ban-${r.target_user}`} onClick={() => { setModAction({ kind: "ban", user_id: r.target_user, user_name: r.user?.name }); setModDays(7); setModReason(r.reasons?.[0] || ""); }} className="btn-pill bg-orange-500 text-white text-xs !py-1.5 !px-3"><Ban className="w-3.5 h-3.5 mr-1" /> Бан 7 дн.</button>
-                  <button data-testid={`report-deactivate-${r.target_user}`} onClick={() => { setModAction({ kind: "deactivate", user_id: r.target_user, user_name: r.user?.name }); setModReason(r.reasons?.[0] || ""); }} className="btn-pill bg-rose-500 text-white text-xs !py-1.5 !px-3"><UserX className="w-3.5 h-3.5 mr-1" /> Навсегда</button>
+                  <button data-testid={`report-view-${r.target_user}`} onClick={() => nav(`/profile/${r.target_user}`)} className="btn-pill bg-muted text-xs !py-1.5 !px-3">👁 Profile</button>
+                  <button data-testid={`report-warn-${r.target_user}`} onClick={() => { setModAction({ kind: "warn", user_id: r.target_user, user_name: r.user?.name }); setModReason(r.reasons?.[0] || ""); }} className="btn-pill bg-amber-500 text-white text-xs !py-1.5 !px-3"><AlertTriangle className="w-3.5 h-3.5 mr-1" /> Warn</button>
+                  <button data-testid={`report-ban-${r.target_user}`} onClick={() => { setModAction({ kind: "ban", user_id: r.target_user, user_name: r.user?.name }); setModDays(7); setModReason(r.reasons?.[0] || ""); }} className="btn-pill bg-orange-500 text-white text-xs !py-1.5 !px-3"><Ban className="w-3.5 h-3.5 mr-1" /> Ban 7 days</button>
+                  <button data-testid={`report-deactivate-${r.target_user}`} onClick={() => { setModAction({ kind: "deactivate", user_id: r.target_user, user_name: r.user?.name }); setModReason(r.reasons?.[0] || ""); }} className="btn-pill bg-rose-500 text-white text-xs !py-1.5 !px-3"><UserX className="w-3.5 h-3.5 mr-1" /> Permanent</button>
                 </div>
               </div>
             ))}
-            {reports.length === 0 && <p className="text-center text-muted-foreground py-10">Нет жалоб</p>}
+            {reports.length === 0 && <p className="text-center text-muted-foreground py-10">No reports</p>}
           </div>
         )}
 
@@ -530,9 +530,9 @@ export default function AdminPage() {
           <div>
           <div className="flex items-center gap-2 bg-muted rounded-full px-3 py-2 mb-4 md:max-w-sm">
             <SearchIcon className="w-4 h-4 text-muted-foreground" />
-            <input data-testid="users-search" value={userQ} onChange={(e) => setUserQ(e.target.value)} placeholder="Имя, email или ID…" className="flex-1 bg-transparent outline-none text-sm" />
+            <input data-testid="users-search" value={userQ} onChange={(e) => setUserQ(e.target.value)} placeholder="Name, email or ID…" className="flex-1 bg-transparent outline-none text-sm" />
           </div>
-          {users.length === 0 && <p className="text-center text-muted-foreground py-8">Никого не найдено</p>}
+          {users.length === 0 && <p className="text-center text-muted-foreground py-8">No one found</p>}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {users.map(u => (
               <div key={u.user_id} data-testid={`user-card-${u.user_id}`} className="p-3 bg-card border border-border rounded-2xl">
@@ -540,9 +540,9 @@ export default function AdminPage() {
                 <p className="font-bold text-sm mt-2">{u.name}, {u.age}</p>
                 <p className="text-xs text-muted-foreground">{u.city} · 💰 {u.coins ?? 0}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  <button data-testid={`deduct-${u.user_id}`} onClick={() => { setDeductTarget(u); setDeductAmt(""); setDeductReason(""); }} className="text-[10px] px-2 py-1 rounded-full bg-amber-500/15 text-amber-500 font-semibold"><MinusCircle className="w-3 h-3 inline mr-0.5" /> Списать</button>
-                  <button onClick={() => { setModAction({ kind: "ban", user_id: u.user_id, user_name: u.name }); setModDays(7); setModReason(""); }} className="text-[10px] px-2 py-1 rounded-full bg-orange-500/15 text-orange-500 font-semibold">Бан</button>
-                  <button onClick={() => { setModAction({ kind: "deactivate", user_id: u.user_id, user_name: u.name }); setModReason(""); }} className="text-[10px] px-2 py-1 rounded-full bg-rose-500/15 text-rose-500 font-semibold">Удалить</button>
+                  <button data-testid={`deduct-${u.user_id}`} onClick={() => { setDeductTarget(u); setDeductAmt(""); setDeductReason(""); }} className="text-[10px] px-2 py-1 rounded-full bg-amber-500/15 text-amber-500 font-semibold"><MinusCircle className="w-3 h-3 inline mr-0.5" /> Deduct</button>
+                  <button onClick={() => { setModAction({ kind: "ban", user_id: u.user_id, user_name: u.name }); setModDays(7); setModReason(""); }} className="text-[10px] px-2 py-1 rounded-full bg-orange-500/15 text-orange-500 font-semibold">Ban</button>
+                  <button onClick={() => { setModAction({ kind: "deactivate", user_id: u.user_id, user_name: u.name }); setModReason(""); }} className="text-[10px] px-2 py-1 rounded-full bg-rose-500/15 text-rose-500 font-semibold">Delete</button>
                   <button data-testid={`push-user-${u.user_id}`} onClick={() => setPushTarget(u)} className="text-[10px] px-2 py-1 rounded-full bg-primary/15 text-primary font-semibold"><Send className="w-3 h-3 inline mr-0.5" /> Push</button>
                 </div>
               </div>
@@ -555,13 +555,13 @@ export default function AdminPage() {
           <div className="max-w-3xl">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-display font-bold text-lg">Правовые документы</h3>
-                <p className="text-xs text-muted-foreground">«Встроенный» — текст по умолчанию. Сохраните изменения, и ваша версия («Свой») сразу появится у пользователей в Настройки → Правовая информация.</p>
+                <h3 className="font-display font-bold text-lg">Legal documents</h3>
+                <p className="text-xs text-muted-foreground">«“Default” is the built-in text. Save your changes and your version (“Custom”) will appear in Settings immediately. → Legal info.</p>
               </div>
-              <button data-testid="legal-new" onClick={() => setLegalEdit({ slug: "", title: "", body: "", isNew: true })} className="btn-pill bg-primary text-primary-foreground text-sm !py-2"><Plus className="w-4 h-4 mr-1" /> Новый</button>
+              <button data-testid="legal-new" onClick={() => setLegalEdit({ slug: "", title: "", body: "", isNew: true })} className="btn-pill bg-primary text-primary-foreground text-sm !py-2"><Plus className="w-4 h-4 mr-1" /> New</button>
             </div>
             <div className="grid gap-2">
-              {legal.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">Документов пока нет</p>}
+              {legal.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No documents yet</p>}
               {legal.map((d) => (
                 <div key={d.slug} data-testid={`legal-${d.slug}`} className="p-3 rounded-xl bg-card border border-border flex items-center gap-3">
                   <FileText className="w-5 h-5 text-muted-foreground" />
@@ -569,14 +569,14 @@ export default function AdminPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-semibold text-sm truncate">{d.title}</p>
                       <span data-testid={`legal-source-${d.slug}`} className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${d.source === "custom" ? "bg-emerald-500/15 text-emerald-600" : "bg-muted text-muted-foreground border border-border"}`}>
-                        {d.source === "custom" ? (d.has_builtin ? "Свой · заменяет встроенный" : "Свой") : "Встроенный"}
+                        {d.source === "custom" ? (d.has_builtin ? "Custom · replaces default" : "Custom") : "Default"}
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">/{d.slug}{d.updated_at ? ` · ${new Date(d.updated_at).toLocaleDateString("ru")}` : " · по умолчанию"}</p>
+                    <p className="text-[11px] text-muted-foreground">/{d.slug}{d.updated_at ? ` · ${new Date(d.updated_at).toLocaleDateString("en-GB")}` : " · default"}</p>
                   </div>
-                  <button data-testid={`legal-edit-${d.slug}`} onClick={() => setLegalEdit({ slug: d.slug, title: d.title, body: d.body, isNew: false })} className="p-2 rounded-full hover:bg-muted" title="Редактировать"><Pencil className="w-4 h-4" /></button>
+                  <button data-testid={`legal-edit-${d.slug}`} onClick={() => setLegalEdit({ slug: d.slug, title: d.title, body: d.body, isNew: false })} className="p-2 rounded-full hover:bg-muted" title="Edit"><Pencil className="w-4 h-4" /></button>
                   {d.source === "custom" && (
-                    <button data-testid={`legal-delete-${d.slug}`} onClick={() => removeLegal(d)} className="p-2 rounded-full hover:bg-rose-500/10 text-rose-500" title={d.has_builtin ? "Вернуть встроенный" : "Удалить"}>{d.has_builtin ? <Undo2 className="w-4 h-4" /> : <Trash2 className="w-4 h-4" />}</button>
+                    <button data-testid={`legal-delete-${d.slug}`} onClick={() => removeLegal(d)} className="p-2 rounded-full hover:bg-rose-500/10 text-rose-500" title={d.has_builtin ? "Restore default" : "Delete"}>{d.has_builtin ? <Undo2 className="w-4 h-4" /> : <Trash2 className="w-4 h-4" />}</button>
                   )}
                 </div>
               ))}
@@ -586,9 +586,9 @@ export default function AdminPage() {
 
         {tab === "support" && (
           <div className="space-y-3">
-            <h3 className="font-display font-bold text-lg">Проверка чеков</h3>
+            <h3 className="font-display font-bold text-lg">Check verification</h3>
             {pendingSubs.length === 0 && supportHistory.length === 0 && (
-              <p className="text-center text-muted-foreground py-10">Нет заявок</p>
+              <p className="text-center text-muted-foreground py-10">No requests</p>
             )}
             {pendingSubs.map((s) => (
               <div key={s.submission_id} data-testid={`pending-${s.submission_id}`} className="p-4 rounded-2xl bg-card border border-border">
@@ -596,30 +596,30 @@ export default function AdminPage() {
                   <ReceiptThumb src={s.receipt_data_url} onOpen={() => setViewImg(s.receipt_data_url)} testid={`receipt-thumb-${s.submission_id}`} />
                   <div className="flex-1 min-w-0">
                     <p className="font-bold">{s.user_name} <span className="text-xs text-muted-foreground">({s.user_email})</span>
-                      {s.is_deleted_by_user && <span data-testid={`pending-hidden-${s.submission_id}`} className="ml-2 px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-500 text-[10px] font-normal">скрыто пользователем</span>}
+                      {s.is_deleted_by_user && <span data-testid={`pending-hidden-${s.submission_id}`} className="ml-2 px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-500 text-[10px] font-normal">hidden by user</span>}
                     </p>
                     <p className="text-[11px] text-muted-foreground">ID: {s.user_id}</p>
-                    <p className="text-[11px] text-muted-foreground">{new Date(s.created_at).toLocaleString("ru")}</p>
+                    <p className="text-[11px] text-muted-foreground">{new Date(s.created_at).toLocaleString("en-GB")}</p>
                     {s.message && <p className="text-xs mt-1 italic">"{s.message}"</p>}
-                    {s.package_id && <p className="text-xs mt-1">Пакет: <b>{s.package_id}</b></p>}
+                    {s.package_id && <p className="text-xs mt-1">Package: <b>{s.package_id}</b></p>}
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button data-testid={`btn-approve-${s.submission_id}`} onClick={() => openApprove(s)} className="btn-pill bg-emerald-500 text-white text-sm !py-2"><Check className="w-4 h-4 mr-1" /> Custom Coin Add</button>
-                  <button data-testid={`btn-reject-${s.submission_id}`} onClick={() => openReject(s)} className="btn-pill bg-rose-500 text-white text-sm !py-2"><X className="w-4 h-4 mr-1" /> Отклонить</button>
+                  <button data-testid={`btn-reject-${s.submission_id}`} onClick={() => openReject(s)} className="btn-pill bg-rose-500 text-white text-sm !py-2"><X className="w-4 h-4 mr-1" /> Reject</button>
                 </div>
               </div>
             ))}
             {supportHistory.length > 0 && (
               <details className="mt-4">
-                <summary className="text-sm font-semibold text-muted-foreground cursor-pointer">История ({supportHistory.length})</summary>
+                <summary className="text-sm font-semibold text-muted-foreground cursor-pointer">History ({supportHistory.length})</summary>
                 <div className="mt-2 space-y-2">
                   {supportHistory.map((s) => (
                     <div key={s.submission_id} className="p-3 rounded-xl bg-muted/40 border border-border text-xs">
                       <div className="flex justify-between gap-2">
-                        <span><b>{s.user_name}</b> · {new Date(s.created_at).toLocaleDateString("ru")}
-                          {s.receipt_data_url && <button data-testid={`history-receipt-${s.submission_id}`} onClick={() => setViewImg(s.receipt_data_url)} className="ml-2 text-primary font-semibold underline">чек</button>}
-                          {s.is_deleted_by_user && <span data-testid={`history-hidden-${s.submission_id}`} className="ml-2 px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-500 text-[10px]">скрыто пользователем</span>}
+                        <span><b>{s.user_name}</b> · {new Date(s.created_at).toLocaleDateString("en-GB")}
+                          {s.receipt_data_url && <button data-testid={`history-receipt-${s.submission_id}`} onClick={() => setViewImg(s.receipt_data_url)} className="ml-2 text-primary font-semibold underline">receipt</button>}
+                          {s.is_deleted_by_user && <span data-testid={`history-hidden-${s.submission_id}`} className="ml-2 px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-500 text-[10px]">hidden by user</span>}
                         </span>
                         <span className={s.status === "verified" ? "text-emerald-500" : "text-rose-500"}>
                           {s.status === "verified" ? `✓ ${s.coins_added} 🪙` : `✗ ${s.reject_reason}`}
@@ -641,16 +641,16 @@ export default function AdminPage() {
         {tab === "settings" && (
           <div className="max-w-lg space-y-6">
             <div className="p-5 rounded-2xl bg-card border border-border">
-              <h3 className="font-display font-bold mb-1">SBP номер (Сбербанк)</h3>
+              <h3 className="font-display font-bold mb-1">SBP SBP number (Sberbank)</h3>
               <p className="text-xs text-muted-foreground mb-3">
-                Этот номер используется для приёма платежей через СБП. Он <b>зашифрован в базе данных</b> и никогда не отображается пользователям — ни на странице оплаты, ни в исходном коде.
-                Пользователи оплачивают из <b>любого банка</b>, а деньги приходят только на Сбербанк по этому номеру.
+                This number is used to receive SBP payments. It <b>is encrypted in the database</b> and is never shown to users — not on the payment page or in the source code.
+                Users pay from <b>any bank</b>, and the money is credited only to Sberbank using this number.
               </p>
 
               {/* Current — masked, with explicit reveal */}
               <div className="p-3 rounded-xl bg-muted flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Текущий номер</p>
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Current number</p>
                   <p data-testid="admin-sbp-current" className="font-display font-bold text-lg mt-1">
                     {sbpRevealed || sbpMasked || "—"}
                   </p>
@@ -660,13 +660,13 @@ export default function AdminPage() {
                   onClick={revealSbp}
                   className="text-xs px-3 py-1.5 rounded-full bg-background border border-border hover:bg-muted"
                 >
-                  {sbpRevealed ? "Скрыть" : "👁 Показать"}
+                  {sbpRevealed ? "Hide" : "👁 👁 Show"}
                 </button>
               </div>
 
               {/* Update form */}
               <div className="mt-4">
-                <label className="text-xs font-semibold text-muted-foreground">Новый номер</label>
+                <label className="text-xs font-semibold text-muted-foreground">New number</label>
                 <div className="flex gap-2 mt-1">
                   <input
                     data-testid="admin-sbp-phone"
@@ -675,10 +675,10 @@ export default function AdminPage() {
                     placeholder="+7XXXXXXXXXX"
                     className="flex-1 px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary"
                   />
-                  <button data-testid="admin-save-sbp" onClick={saveSbpPhone} disabled={!sbpPhoneInput.trim()} className="btn-pill bg-primary text-primary-foreground disabled:opacity-50">Сохранить</button>
+                  <button data-testid="admin-save-sbp" onClick={saveSbpPhone} disabled={!sbpPhoneInput.trim()} className="btn-pill bg-primary text-primary-foreground disabled:opacity-50">Save</button>
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-2">
-                  ✅ Изменение применяется мгновенно ко всем будущим платежам. Перезапуск не требуется.
+                  ✅ Changes apply instantly to all future payments. No restart required.
                 </p>
               </div>
             </div>
@@ -693,11 +693,11 @@ export default function AdminPage() {
             {modal.kind === "approve" ? (
               <>
                 <h3 className="font-display font-black text-lg">💰 Custom Coin Add</h3>
-                <p className="text-xs text-muted-foreground mt-1">Пользователь: <b>{modal.submission.user_name}</b> ({modal.submission.user_email})</p>
-                <p className="text-xs text-muted-foreground">Текущий баланс: <b>{modal.submission._currentBalance ?? "—"}</b> 🪙</p>
+                <p className="text-xs text-muted-foreground mt-1">User: <b>{modal.submission.user_name}</b> ({modal.submission.user_email})</p>
+                <p className="text-xs text-muted-foreground">Current balance: <b>{modal.submission._currentBalance ?? "—"}</b> 🪙</p>
                 <div className="mt-4 space-y-3">
                   <div>
-                    <label className="text-xs font-semibold">Сумма монет (число):</label>
+                    <label className="text-xs font-semibold">Coin amount (number):</label>
                     <input
                       data-testid="modal-coin-amount"
                       type="number" min="1" step="1"
@@ -706,7 +706,7 @@ export default function AdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold">Причина (обязательно):</label>
+                    <label className="text-xs font-semibold">Reason (required):</label>
                     <input
                       data-testid="modal-reason"
                       value={modalReason} onChange={(e) => setModalReason(e.target.value)}
@@ -716,19 +716,19 @@ export default function AdminPage() {
                   </div>
                   {coinAmt > 0 && (
                     <div data-testid="modal-preview" className="p-3 rounded-xl bg-primary/10 border border-primary/30 text-sm">
-                      Предпросмотр: <b>+ {coinAmt}</b> 🪙 · Premium будет активирован
+                      Preview: b+ coinAmt/b 🪙 · Premium will be activated <b>+ {coinAmt}</b> 🪙 · Premium will be activated
                     </div>
                   )}
                 </div>
                 <div className="mt-5 flex gap-2">
-                  <button onClick={() => setModal(null)} className="flex-1 btn-pill bg-muted">Отмена</button>
+                  <button onClick={() => setModal(null)} className="flex-1 btn-pill bg-muted">Cancel</button>
                   <button data-testid="modal-confirm-approve" onClick={doApprove} className="flex-1 btn-pill bg-emerald-500 text-white">✅ Confirm & Add Coins</button>
                 </div>
               </>
             ) : (
               <>
-                <h3 className="font-display font-black text-lg text-rose-500">❌ Отклонить чек</h3>
-                <p className="text-xs text-muted-foreground mt-1">Пользователь: <b>{modal.submission.user_name}</b></p>
+                <h3 className="font-display font-black text-lg text-rose-500">❌ Reject receipt</h3>
+                <p className="text-xs text-muted-foreground mt-1">User: <b>{modal.submission.user_name}</b></p>
                 <div className="mt-4 space-y-2">
                   {["Blurry/unclear receipt","Wrong amount transferred","Fake/edited receipt","Payment not received in account"].map((r) => (
                     <button key={r} data-testid={`reject-reason-${r.replace(/[^a-z]/gi,'_')}`} onClick={() => setModalReason(r)} className={`w-full text-left px-3 py-2 rounded-xl border ${modalReason === r ? "border-rose-500 bg-rose-500/10" : "border-border"}`}>
@@ -737,14 +737,14 @@ export default function AdminPage() {
                   ))}
                   <input
                     data-testid="modal-reject-other"
-                    placeholder="Другое..."
+                    placeholder="Other..."
                     value={modalReason.startsWith("Other:") ? modalReason.slice(6) : (["Blurry/unclear receipt","Wrong amount transferred","Fake/edited receipt","Payment not received in account"].includes(modalReason) ? "" : modalReason)}
                     onChange={(e) => setModalReason("Other: " + e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary"
                   />
                 </div>
                 <div className="mt-5 flex gap-2">
-                  <button onClick={() => setModal(null)} className="flex-1 btn-pill bg-muted">Отмена</button>
+                  <button onClick={() => setModal(null)} className="flex-1 btn-pill bg-muted">Cancel</button>
                   <button data-testid="modal-confirm-reject" onClick={doReject} className="flex-1 btn-pill bg-rose-500 text-white">Reject</button>
                 </div>
               </>
@@ -760,15 +760,15 @@ export default function AdminPage() {
       {deductTarget && (
         <div data-testid="deduct-modal" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={() => setDeductTarget(null)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl p-6">
-            <h3 className="font-display font-black text-lg flex items-center gap-2"><MinusCircle className="w-5 h-5 text-amber-500" /> Списать монеты</h3>
-            <p className="text-xs text-muted-foreground mt-1">Пользователь: <b>{deductTarget.name}</b> · Баланс: <b>{deductTarget.coins ?? 0}</b> 🪙</p>
+            <h3 className="font-display font-black text-lg flex items-center gap-2"><MinusCircle className="w-5 h-5 text-amber-500" /> Deduct coins</h3>
+            <p className="text-xs text-muted-foreground mt-1">User: <b>{deductTarget.name}</b> · Balance: <b>{deductTarget.coins ?? 0}</b> 🪙</p>
             <div className="mt-4 space-y-3">
-              <input data-testid="deduct-amount" type="number" min="1" step="1" value={deductAmt} onChange={(e) => setDeductAmt(e.target.value.replace(/[^\d]/g, ""))} placeholder="Сумма монет" className="w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary text-lg font-bold" />
-              <textarea data-testid="deduct-reason" rows={3} value={deductReason} onChange={(e) => setDeductReason(e.target.value)} placeholder="Причина (обязательно)" className="w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary text-sm resize-none" />
+              <input data-testid="deduct-amount" type="number" min="1" step="1" value={deductAmt} onChange={(e) => setDeductAmt(e.target.value.replace(/[^\d]/g, ""))} placeholder="Coin amount" className="w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary text-lg font-bold" />
+              <textarea data-testid="deduct-reason" rows={3} value={deductReason} onChange={(e) => setDeductReason(e.target.value)} placeholder="Reason (required)" className="w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary text-sm resize-none" />
             </div>
             <div className="mt-5 flex gap-2">
-              <button data-testid="deduct-cancel" onClick={() => setDeductTarget(null)} className="flex-1 btn-pill bg-muted">Отмена</button>
-              <button data-testid="deduct-submit" onClick={submitDeduct} className="flex-1 btn-pill bg-amber-500 text-white font-bold">Списать</button>
+              <button data-testid="deduct-cancel" onClick={() => setDeductTarget(null)} className="flex-1 btn-pill bg-muted">Cancel</button>
+              <button data-testid="deduct-submit" onClick={submitDeduct} className="flex-1 btn-pill bg-amber-500 text-white font-bold">Deduct</button>
             </div>
           </div>
         </div>
@@ -779,31 +779,31 @@ export default function AdminPage() {
         <div data-testid="mod-modal" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={() => setModAction(null)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl p-6">
             <h3 className="font-display font-black text-lg flex items-center gap-2">
-              {modAction.kind === "warn" && <><AlertTriangle className="w-5 h-5 text-amber-500" /> Предупреждение</>}
-              {modAction.kind === "ban" && <><Ban className="w-5 h-5 text-orange-500" /> Временный бан</>}
-              {modAction.kind === "deactivate" && <><UserX className="w-5 h-5 text-rose-500" /> Деактивация навсегда</>}
+              {modAction.kind === "warn" && <><AlertTriangle className="w-5 h-5 text-amber-500" /> Warning</>}
+              {modAction.kind === "ban" && <><Ban className="w-5 h-5 text-orange-500" /> Temporary ban</>}
+              {modAction.kind === "deactivate" && <><UserX className="w-5 h-5 text-rose-500" /> Permanent deactivation</>}
             </h3>
-            <p className="text-xs text-muted-foreground mt-1">Пользователь: <b>{modAction.user_name}</b></p>
+            <p className="text-xs text-muted-foreground mt-1">User: <b>{modAction.user_name}</b></p>
             <div className="mt-4 space-y-3">
               {modAction.kind === "ban" && (
                 <div>
-                  <label className="text-xs font-semibold">Длительность (дней):</label>
+                  <label className="text-xs font-semibold">Duration (days):</label>
                   <input data-testid="mod-days" type="number" min="1" max="365" value={modDays} onChange={(e) => setModDays(parseInt(e.target.value || "7", 10))} className="mt-1 w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary" />
                 </div>
               )}
               <div>
-                <label className="text-xs font-semibold">Причина (обязательно):</label>
+                <label className="text-xs font-semibold">Reason (required):</label>
                 <textarea data-testid="mod-reason" rows={3} value={modReason} onChange={(e) => setModReason(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary text-sm resize-none" />
               </div>
             </div>
             <div className="mt-5 flex gap-2">
-              <button data-testid="mod-cancel" onClick={() => setModAction(null)} className="flex-1 btn-pill bg-muted">Отмена</button>
+              <button data-testid="mod-cancel" onClick={() => setModAction(null)} className="flex-1 btn-pill bg-muted">Cancel</button>
               <button
                 data-testid="mod-submit"
                 onClick={submitModAction}
                 className={`flex-1 btn-pill text-white font-bold ${modAction.kind === "warn" ? "bg-amber-500" : modAction.kind === "ban" ? "bg-orange-500" : "bg-rose-500"}`}
               >
-                Подтвердить
+                Confirm
               </button>
             </div>
           </div>
@@ -814,25 +814,25 @@ export default function AdminPage() {
       {legalEdit && (
         <div data-testid="legal-modal" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={() => setLegalEdit(null)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl p-6 flex flex-col max-h-[85vh]">
-            <h3 className="font-display font-black text-lg flex items-center gap-2"><FileText className="w-5 h-5" /> {legalEdit.isNew ? "Новый документ" : "Редактировать"}</h3>
+            <h3 className="font-display font-black text-lg flex items-center gap-2"><FileText className="w-5 h-5" /> {legalEdit.isNew ? "New document" : "Edit"}</h3>
             <div className="mt-4 space-y-3 flex-1 overflow-y-auto">
               <div>
-                <label className="text-xs font-semibold">Slug (URL, латиница):</label>
+                <label className="text-xs font-semibold">Slug (URL, Latin letters):</label>
                 <input data-testid="legal-slug" value={legalEdit.slug} onChange={(e) => setLegalEdit({ ...legalEdit, slug: e.target.value.toLowerCase() })} disabled={!legalEdit.isNew} placeholder="privacy-policy" className="mt-1 w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary disabled:opacity-60" />
-                {legalEdit.isNew && <p className="text-[11px] text-muted-foreground mt-1">Встроенные: terms-of-service, privacy-policy, payment-rules, refund-policy, community-guidelines, security-tips — такой slug заменит встроенный текст. Любой другой создаст новый документ.</p>}
+                {legalEdit.isNew && <p className="text-[11px] text-muted-foreground mt-1">Built-in: terms-of-service, privacy-policy, payment-rules, refund-policy, community-guidelines, security-tips — this slug will replace the built-in text. Any other will create a new document.</p>}
               </div>
               <div>
-                <label className="text-xs font-semibold">Название:</label>
-                <input data-testid="legal-title" value={legalEdit.title} onChange={(e) => setLegalEdit({ ...legalEdit, title: e.target.value })} placeholder="Пользовательское соглашение" className="mt-1 w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary" />
+                <label className="text-xs font-semibold">Title:</label>
+                <input data-testid="legal-title" value={legalEdit.title} onChange={(e) => setLegalEdit({ ...legalEdit, title: e.target.value })} placeholder="User agreement" className="mt-1 w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary" />
               </div>
               <div>
-                <label className="text-xs font-semibold">Текст (Markdown):</label>
+                <label className="text-xs font-semibold">Text (Markdown):</label>
                 <textarea data-testid="legal-body" rows={14} value={legalEdit.body} onChange={(e) => setLegalEdit({ ...legalEdit, body: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl bg-muted outline-none border border-transparent focus:border-primary text-sm resize-none font-mono" />
               </div>
             </div>
             <div className="mt-4 flex gap-2 shrink-0">
-              <button data-testid="legal-cancel" onClick={() => setLegalEdit(null)} className="flex-1 btn-pill bg-muted">Отмена</button>
-              <button data-testid="legal-save" onClick={saveLegal} className="flex-1 btn-pill bg-primary text-primary-foreground font-bold">Сохранить</button>
+              <button data-testid="legal-cancel" onClick={() => setLegalEdit(null)} className="flex-1 btn-pill bg-muted">Cancel</button>
+              <button data-testid="legal-save" onClick={saveLegal} className="flex-1 btn-pill bg-primary text-primary-foreground font-bold">Save</button>
             </div>
           </div>
         </div>
@@ -855,19 +855,19 @@ function RefundsTab() {
   const [items, setItems] = useState([]);
   const [viewImg, setViewImg] = useState(null);
   const load = async () => {
-    try { const { data } = await api.get("/admin/refunds"); setItems(data); } catch { toast.error("Ошибка"); }
+    try { const { data } = await api.get("/admin/refunds"); setItems(data); } catch { toast.error("Error"); }
   };
   useEffect(() => { load(); }, []);
   const decide = async (id, action) => {
-    const reason = action === "reject" ? window.prompt("Причина отказа:", "") : (window.prompt("Комментарий (необязательно):") || "");
+    const reason = action === "reject" ? window.prompt("Rejection reason:", "") : (window.prompt("Comment (optional):") || "");
     if (action === "reject" && !reason) return;
-    try { await api.post(`/admin/refunds/${id}/decide`, { action, reason }); toast.success("Обновлено"); load(); }
-    catch (e) { toast.error(e.response?.data?.detail || "Ошибка"); }
+    try { await api.post(`/admin/refunds/${id}/decide`, { action, reason }); toast.success("Updated"); load(); }
+    catch (e) { toast.error(e.response?.data?.detail || "Error"); }
   };
   return (
     <div className="space-y-3">
       <h3 className="font-display font-bold text-lg">Refund Requests</h3>
-      {items.length === 0 && <p className="text-center text-muted-foreground py-10">Нет заявок</p>}
+      {items.length === 0 && <p className="text-center text-muted-foreground py-10">No requests</p>}
       {items.map((r) => (
         <div key={r.refund_id} data-testid={`refund-${r.refund_id}`} className="p-4 rounded-2xl bg-card border border-border">
           <div className="flex gap-4">
@@ -878,7 +878,7 @@ function RefundsTab() {
               <p className="font-bold">{r.full_name}</p>
               <p className="text-xs text-muted-foreground">{r.email}</p>
               <p className="text-xs mt-1">{r.reason}</p>
-              <p className="text-[11px] text-muted-foreground mt-1">{new Date(r.created_at).toLocaleString("ru")}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">{new Date(r.created_at).toLocaleString("en-GB")}</p>
             </div>
             <span className={`text-xs font-bold px-2 py-1 rounded-full h-fit ${r.status === "approved" ? "bg-emerald-500/15 text-emerald-500" : r.status === "rejected" ? "bg-rose-500/15 text-rose-500" : "bg-amber-500/15 text-amber-500"}`}>{r.status}</span>
           </div>

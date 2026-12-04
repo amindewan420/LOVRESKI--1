@@ -29,7 +29,7 @@ import { AdminProtectedRoute } from "@/components/admin/AdminProtectedRoute";
 
 const Protected = ({ children }) => {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Загрузка...</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>;
   if (!user) return <Navigate to="/" replace />;
   return children;
 };
@@ -37,7 +37,7 @@ const Protected = ({ children }) => {
 // Persistent auto-session: if a valid token/session exists → skip Landing and go straight to Home.
 const LandingOrHome = () => {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Загрузка...</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>;
   if (user) return <Navigate to="/home" replace />;
   return <Landing />;
 };

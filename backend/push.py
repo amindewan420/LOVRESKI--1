@@ -103,17 +103,17 @@ async def get_app(db):
 
 def validate_service_account(svc: dict) -> Optional[str]:
     if not isinstance(svc, dict) or svc.get("type") != "service_account":
-        return "Файл не является service account JSON (type != service_account)"
+        return "File is not a service account JSON (type != service_account)"
     for k in ("project_id", "private_key", "client_email"):
         if not svc.get(k):
-            return f"В файле отсутствует поле {k}"
+            return f"Missing field in file {k}"
     try:
         import firebase_admin
         from firebase_admin import credentials
         tmp = firebase_admin.initialize_app(credentials.Certificate(svc), name=f"validate-{id(svc)}")
         firebase_admin.delete_app(tmp)
     except Exception as e:
-        return f"Не удалось инициализировать Firebase с этим ключом: {e}"
+        return f"Couldn’t initialize Firebase with this key: {e}"
     return None
 
 
@@ -230,7 +230,7 @@ async def notify_chat_message(db, ws_manager, recipient_id: str, sender_name: st
     if not await should_push(db, recipient_id, ws_manager):
         return
     await send_to_user(
-        db, recipient_id, title=f"💬 {sender_name}", body=preview or "Новое сообщение",
+        db, recipient_id, title=f"💬 {sender_name}", body=preview or "New message",
         url=f"/chats/{other_id}", kind="chat", tag=f"chat-{other_id}",
         extra_data={"other_id": other_id}, pref="messages",
     )
@@ -238,14 +238,14 @@ async def notify_chat_message(db, ws_manager, recipient_id: str, sender_name: st
 
 async def notify_like(db, user_id: str, liker_name: str, liker_id: str) -> None:
     await send_to_user(
-        db, user_id, title="❤️ Новый лайк", body=f"{liker_name} лайкнул(а) вашу анкету",
+        db, user_id, title="❤️ New like", body=f"{liker_name} liked your profile",
         url="/likes", kind="like", tag=f"like-{liker_id}", pref="likes",
     )
 
 
 async def notify_match(db, user_id: str, other_name: str, other_id: str) -> None:
     await send_to_user(
-        db, user_id, title="💘 Взаимная симпатия!", body=f"Вы понравились {other_name}. Начните общение!",
+        db, user_id, title="💘 It’s a match!", body=f"You matched with {other_name}. Start chatting!",
         url=f"/chats/{other_id}", kind="match", tag=f"match-{other_id}",
         extra_data={"other_id": other_id}, pref="matches",
     )
@@ -253,26 +253,26 @@ async def notify_match(db, user_id: str, other_name: str, other_id: str) -> None
 
 async def notify_visit(db, user_id: str, visitor_name: str, visitor_id: str) -> None:
     await send_to_user(
-        db, user_id, title="👀 Новый гость", body=f"{visitor_name} посетил(а) ваш профиль",
+        db, user_id, title="👀 New visitor", body=f"{visitor_name} viewed your profile",
         url=f"/profile/{visitor_id}", kind="visit", tag=f"visit-{visitor_id}", pref="visits",
     )
 
 
 async def notify_payment(db, user_id: str, message: str, success: bool = True) -> None:
     await send_to_user(
-        db, user_id, title="✅ Платёж" if success else "❌ Платёж", body=message,
+        db, user_id, title="✅ Payment" if success else "❌ Payment", body=message,
         url="/premium", kind="payment_success" if success else "payment_failed",
     )
 
 
 async def notify_admin_new_submission(db, kind: str, from_user_name: str) -> None:
     labels = {
-        "receipt": "💰 Новый платёж на проверку",
-        "report": "⚠️ Новая жалоба на пользователя",
-        "refund": "💸 Новый запрос на возврат",
+        "receipt": "💰 New payment for review",
+        "report": "⚠️ New report on a user",
+        "refund": "💸 New refund request",
     }
     tab = {"receipt": "support", "report": "reports", "refund": "refunds"}.get(kind, "dashboard")
-    await broadcast_to_admins(db, title=labels.get(kind, "🔔 Новое событие"), body=f"От: {from_user_name}",
+    await broadcast_to_admins(db, title=labels.get(kind, "🔔 New event"), body=f"From: {from_user_name}",
                               url=f"/admin/dashboard?tab={tab}", kind=kind)
 
 

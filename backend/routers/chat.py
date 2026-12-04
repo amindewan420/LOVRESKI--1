@@ -150,7 +150,7 @@ def _delete_error(m: dict, uid: str, scope: str) -> Optional[str]:
     except Exception:
         created = now_utc()
     if (now_utc() - created).total_seconds() > EVERYONE_WINDOW_SEC:
-        return "Прошло больше часа — нельзя удалить у всех"
+        return "Over an hour has passed — can’t delete for all"
     return None
 
 
@@ -217,10 +217,10 @@ async def upload_chat_media(body: ChatMediaBody, user: dict = Depends(get_curren
         raise HTTPException(status_code=400, detail="Malformed data URL")
     approx_bytes = int(len(b64) * 3 / 4)
     if approx_bytes > max_bytes:
-        raise HTTPException(status_code=413, detail=f"Файл слишком большой (лимит {max_bytes // (1024*1024)} МБ)")
+        raise HTTPException(status_code=413, detail=f"File too large (limit {max_bytes // (1024*1024)} MB)")
     if body.kind == 'image':
         if not body.data_url.startswith('data:image/'):
-            raise HTTPException(status_code=400, detail="Ожидается изображение")
+            raise HTTPException(status_code=400, detail="Image expected")
         _, compressed_bytes = _compress_image_data_url(body.data_url, max_dim=1200, quality=78)
         if compressed_bytes:
             media_url = (await storage_put(compressed_bytes, f"chat_image_{uuid.uuid4().hex[:10]}.jpg", "image/jpeg",

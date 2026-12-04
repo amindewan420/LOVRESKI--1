@@ -328,24 +328,24 @@ FREE_MSGS = 2
 # Gift catalog — illustrations use free Unicode emoji rendered inside a colored
 # gradient tile on the frontend; each gift has a specific coin cost per spec.
 GIFT_CATALOG = [
-    {"key": "heart",       "name": "Сердце",       "emoji": "❤️", "cost": 5,  "gradient": "from-rose-400 to-pink-500"},
-    {"key": "rose",        "name": "Роза",         "emoji": "🌹", "cost": 10, "gradient": "from-red-400 to-rose-600"},
-    {"key": "kiss",        "name": "Поцелуй",      "emoji": "💋", "cost": 5,  "gradient": "from-pink-400 to-fuchsia-500"},
-    {"key": "crown",       "name": "Корона",       "emoji": "👑", "cost": 20, "gradient": "from-amber-400 to-yellow-500"},
-    {"key": "diamond",     "name": "Бриллиант",    "emoji": "💎", "cost": 20, "gradient": "from-sky-300 to-cyan-500"},
-    {"key": "bouquet",     "name": "Букет",        "emoji": "💐", "cost": 15, "gradient": "from-fuchsia-400 to-pink-500"},
-    {"key": "cake",        "name": "Торт",         "emoji": "🎂", "cost": 10, "gradient": "from-orange-300 to-rose-400"},
-    {"key": "star",        "name": "Звезда",       "emoji": "⭐", "cost": 5,  "gradient": "from-yellow-300 to-amber-500"},
-    {"key": "yacht",       "name": "Яхта",         "emoji": "🛥️", "cost": 30, "gradient": "from-blue-400 to-indigo-600"},
-    {"key": "champagne",   "name": "Шампанское",   "emoji": "🥂", "cost": 15, "gradient": "from-yellow-200 to-amber-400"},
-    {"key": "cocktail",    "name": "Коктейль",     "emoji": "🍹", "cost": 10, "gradient": "from-lime-300 to-emerald-500"},
-    {"key": "envelope",    "name": "Письмо",       "emoji": "💌", "cost": 5,  "gradient": "from-rose-300 to-red-500"},
-    {"key": "tulips",      "name": "Тюльпаны",     "emoji": "🌷", "cost": 10, "gradient": "from-pink-300 to-rose-500"},
-    {"key": "winged_heart","name": "Крылатое сердце","emoji": "💘","cost": 15, "gradient": "from-red-400 to-pink-600"},
-    {"key": "watermelon",  "name": "Арбуз",        "emoji": "🍉", "cost": 5,  "gradient": "from-emerald-400 to-red-500"},
-    {"key": "koala",       "name": "Коала",        "emoji": "🐨", "cost": 8,  "gradient": "from-slate-300 to-slate-500"},
-    {"key": "lips",        "name": "Губы",         "emoji": "👄", "cost": 5,  "gradient": "from-rose-400 to-red-600"},
-    {"key": "mask",        "name": "Маска",        "emoji": "🎭", "cost": 8,  "gradient": "from-purple-400 to-fuchsia-600"},
+    {"key": "heart",       "name": "Heart",       "emoji": "❤️", "cost": 5,  "gradient": "from-rose-400 to-pink-500"},
+    {"key": "rose",        "name": "Rose",         "emoji": "🌹", "cost": 10, "gradient": "from-red-400 to-rose-600"},
+    {"key": "kiss",        "name": "Kiss",      "emoji": "💋", "cost": 5,  "gradient": "from-pink-400 to-fuchsia-500"},
+    {"key": "crown",       "name": "Crown",       "emoji": "👑", "cost": 20, "gradient": "from-amber-400 to-yellow-500"},
+    {"key": "diamond",     "name": "Diamond",    "emoji": "💎", "cost": 20, "gradient": "from-sky-300 to-cyan-500"},
+    {"key": "bouquet",     "name": "Bouquet",        "emoji": "💐", "cost": 15, "gradient": "from-fuchsia-400 to-pink-500"},
+    {"key": "cake",        "name": "Cake",         "emoji": "🎂", "cost": 10, "gradient": "from-orange-300 to-rose-400"},
+    {"key": "star",        "name": "Star",       "emoji": "⭐", "cost": 5,  "gradient": "from-yellow-300 to-amber-500"},
+    {"key": "yacht",       "name": "Yacht",         "emoji": "🛥️", "cost": 30, "gradient": "from-blue-400 to-indigo-600"},
+    {"key": "champagne",   "name": "Champagne",   "emoji": "🥂", "cost": 15, "gradient": "from-yellow-200 to-amber-400"},
+    {"key": "cocktail",    "name": "Cocktail",     "emoji": "🍹", "cost": 10, "gradient": "from-lime-300 to-emerald-500"},
+    {"key": "envelope",    "name": "Envelope",       "emoji": "💌", "cost": 5,  "gradient": "from-rose-300 to-red-500"},
+    {"key": "tulips",      "name": "Tulips",     "emoji": "🌷", "cost": 10, "gradient": "from-pink-300 to-rose-500"},
+    {"key": "winged_heart","name": "Winged heart","emoji": "💘","cost": 15, "gradient": "from-red-400 to-pink-600"},
+    {"key": "watermelon",  "name": "Watermelon",        "emoji": "🍉", "cost": 5,  "gradient": "from-emerald-400 to-red-500"},
+    {"key": "koala",       "name": "Koala",        "emoji": "🐨", "cost": 8,  "gradient": "from-slate-300 to-slate-500"},
+    {"key": "lips",        "name": "Lips",         "emoji": "👄", "cost": 5,  "gradient": "from-rose-400 to-red-600"},
+    {"key": "mask",        "name": "Mask",        "emoji": "🎭", "cost": 8,  "gradient": "from-purple-400 to-fuchsia-600"},
 ]
 GIFT_COST_BY_KEY = {g["key"]: g["cost"] for g in GIFT_CATALOG}
 
@@ -439,7 +439,7 @@ def user_public(u: dict, viewer: Optional[dict] = None) -> dict:
         online = ws_manager.is_online(u['user_id']) or (now_utc() - last_active).total_seconds() < 60
     return {
         "user_id": u['user_id'],
-        "name": u.get('name', 'Пользователь'),
+        "name": u.get('name', 'User'),
         "age": age,
         "gender": u.get('gender'),
         "photos": u.get('photos', []),
@@ -558,19 +558,19 @@ RECEIPT_MAX_BYTES = 10 * 1024 * 1024
 def validate_receipt_data_url(data_url: str) -> None:
     """Receipts: JPG/PNG/WEBP/PDF only, ≤10 MB, content must match the declared type."""
     if not isinstance(data_url, str) or not data_url.startswith("data:") or "," not in data_url:
-        raise HTTPException(status_code=400, detail="Неверный формат файла")
+        raise HTTPException(status_code=400, detail="Invalid file format")
     header, b64 = data_url.split(",", 1)
     mime = header[5:].split(";")[0].lower()
     if mime not in RECEIPT_MIMES:
-        raise HTTPException(status_code=400, detail="Поддерживаются только JPG, PNG или PDF")
+        raise HTTPException(status_code=400, detail="Only JPG, PNG or PDF are supported")
     if len(b64) * 3 // 4 > RECEIPT_MAX_BYTES:
-        raise HTTPException(status_code=413, detail="Файл больше 10 МБ")
+        raise HTTPException(status_code=413, detail="File is larger than 10 MB")
     try:
         head = base64.b64decode(b64[:64] + "=" * (-len(b64[:64]) % 4))
     except Exception:
-        raise HTTPException(status_code=400, detail="Файл повреждён")
+        raise HTTPException(status_code=400, detail="File is corrupted")
     if mime == "application/pdf" and not head.startswith(b"%PDF"):
-        raise HTTPException(status_code=400, detail="Файл не является корректным PDF")
+        raise HTTPException(status_code=400, detail="File is not a valid PDF")
 
 async def store_data_url_in_gridfs(data_url: str, owner_id: Optional[str], kind: str) -> str:
     """Decode a data:URL and store it (Timeweb S3 when configured, else GridFS).
@@ -636,7 +636,7 @@ def ensure_profile_complete(u: dict):
     if missing:
         raise HTTPException(status_code=403, detail={
             "code": "profile_incomplete", "missing": missing,
-            "message": "Заполните профиль (фото и данные «О себе»), прежде чем ставить лайки или писать другим пользователям.",
+            "message": "Fill out your profile (photo and About info) before liking or messaging other users.",
         })
 
 
@@ -693,7 +693,7 @@ async def _base_candidates(user: dict, pool_limit: int = 500, exclude: tuple = (
     already.update(blocked)
     q = {"user_id": {"$nin": list(already)}, "is_admin": {"$ne": True}, "deactivated": {"$ne": True}, **gender_q}
     pool = await db.users.find(q, {"_id": 0, "password_hash": 0}).limit(pool_limit).to_list(pool_limit)
-    # Age-range filter (from Settings → Поиск → Возраст)
+    # Age-range filter (from Settings → Search → Age)
     amin = user.get('age_min') or 18
     amax = user.get('age_max') or 85
     if amin != 18 or amax != 85:
@@ -770,7 +770,7 @@ async def _do_send_message(sender: dict, other_id: str, body: MessageBody) -> di
     else:
         if coins < cost:
             raise HTTPException(status_code=402, detail={
-                "message": "Недостаточно монет. Купите монеты, чтобы продолжить." if body.kind == 'location' else "Купите монеты, чтобы продолжить общение",
+                "message": "Not enough coins. Buy coins to continue." if body.kind == 'location' else "Buy coins to keep chatting",
                 "blocked": True,
                 "required": cost,
                 "have": coins,
@@ -779,7 +779,7 @@ async def _do_send_message(sender: dict, other_id: str, body: MessageBody) -> di
         # Atomic check-and-deduct (prevents double-spend from parallel requests)
         res = await db.users.update_one({"user_id": sender['user_id'], "coins": {"$gte": cost}}, {"$inc": {"coins": -cost}})
         if res.modified_count == 0:
-            raise HTTPException(status_code=402, detail={"message": "Недостаточно монет. Купите монеты, чтобы продолжить.",
+            raise HTTPException(status_code=402, detail={"message": "Not enough coins. Buy coins to continue.",
                                                          "blocked": True, "required": cost, "have": 0, "kind": body.kind})
         cost_paid = cost
     msg = {
@@ -817,14 +817,14 @@ async def _do_send_message(sender: dict, other_id: str, body: MessageBody) -> di
         preview_map = {
             "text": body.text or "",
             "emoji": body.text or "",
-            "image": "🖼 Фото",
-            "video": "🎬 Видео",
-            "voice": "🎤 Голосовое сообщение",
-            "file": f"📎 {body.file_name or 'Файл'}",
-            "gift": "🎁 Подарок",
-            "location": "📍 Местоположение",
+            "image": "🖼 Photo",
+            "video": "🎬 Video",
+            "voice": "🎤 Voice message",
+            "file": f"📎 {body.file_name or 'File'}",
+            "gift": "🎁 Gift",
+            "location": "📍 Location",
         }
-        preview = preview_map.get(body.kind, body.text or "Новое сообщение")
+        preview = preview_map.get(body.kind, body.text or "New message")
         await fcm.notify_chat_message(
             db, ws_manager,
             recipient_id=other_id,
@@ -861,7 +861,7 @@ async def _get_admin_sbp_phone() -> str:
     return env_phone
 
 def _build_sbp_link(phone: str, amount_rub: int, tx_id: str) -> str:
-    """Build a Russian SBP (Система быстрых платежей) deep link that any Russian bank app can open.
+    """Build a Russian SBP (SBP (Russian Faster Payments System)
     Format follows the NSPK (National Payment Card System) short URL standard used by Russian banks.
     Comment as free-text description that will be shown to the sender inside their bank app."""
     # NOTE: qr.nspk.ru is the real host used by SBP for pay-by-link. The token here encodes tx ref.

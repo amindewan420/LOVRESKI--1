@@ -28,7 +28,7 @@ if (messagingInstance) {
     if (payload && payload.notification) return; // browser already shows these
     const d = (payload && payload.data) || {};
     return self.registration.showNotification(d.title || "Lovreski", {
-      body: d.body || "Новое уведомление",
+      body: d.body || "New notification",
       icon: "/logo192.png",
       badge: "/logo192.png",
       tag: d.tag || d.type || "lovreski",

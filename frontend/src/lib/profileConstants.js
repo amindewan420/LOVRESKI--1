@@ -42,10 +42,10 @@ export const KIDS_OPTIONS = ["No kids", "I have kids", "No answer"];
 export const SMOKING_OPTIONS = ["Don't smoke", "Rarely", "Smoke", "Not to answer"];
 export const ALCOHOL_OPTIONS = ["Don't drink", "Rarely", "Drink", "Not to answer"];
 export const GENDER_OPTIONS = [
-  { value: "male", label: "Мужской" },
-  { value: "female", label: "Женский" },
-  { value: "non_binary", label: "Небинарный" },
-  { value: "prefer_not", label: "Не указывать" },
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "non_binary", label: "Non-binary" },
+  { value: "prefer_not", label: "Prefer not to say" },
 ];
 
 // ─── i18n keys (stored values stay English; labels come from t()) ───

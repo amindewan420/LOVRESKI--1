@@ -29,8 +29,8 @@ async def coin_packages():
         "sbp_phone": sbp_phone,
         "recipient_name": os.environ.get('SBP_RECIPIENT_NAME', 'Ал Амин Д.'),
         "banks": [
-            {"id": "sberbank", "name": "Сбербанк"},
-            {"id": "tbank", "name": "T-Bank (Тинькофф)"},
+            {"id": "sberbank", "name": "Sberbank"},
+            {"id": "tbank", "name": "T-Bank (Tinkoff)"},
         ],
     }
 

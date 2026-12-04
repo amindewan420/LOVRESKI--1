@@ -16,17 +16,17 @@ from server import (
 async def update_profile(body: ProfileUpdate, user: dict = Depends(get_current_user)):
     update = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
     if 'interests' in update and len(update['interests']) > 10:
-        raise HTTPException(status_code=400, detail="Максимум 10 интересов")
+        raise HTTPException(status_code=400, detail="Maximum 10 interests")
     if 'photos' in update and len(update['photos']) > 4:
-        raise HTTPException(status_code=400, detail="Максимум 4 фотографии")
+        raise HTTPException(status_code=400, detail="Maximum 4 photos")
     # Photos can only be reordered/removed here; new ones must go through POST /profile/photo (face check)
     if 'photos' in update and not set(update['photos']) <= set(user.get('photos') or []):
-        raise HTTPException(status_code=400, detail="Загрузите фото через форму загрузки")
+        raise HTTPException(status_code=400, detail="Upload photos via the upload form")
     # DOB → must be 18+
     if 'dob' in update:
         age = calc_age(update['dob'])
         if age < 18:
-            raise HTTPException(status_code=400, detail="Возраст должен быть 18+")
+            raise HTTPException(status_code=400, detail="Age must be 18+")
     # Age range filter bounds: 18–85, min ≤ max
     if 'age_min' in update or 'age_max' in update:
         amin = update.get('age_min', user.get('age_min') or 18)
@@ -34,7 +34,7 @@ async def update_profile(body: ProfileUpdate, user: dict = Depends(get_current_u
         amin = max(18, min(85, int(amin)))
         amax = max(18, min(85, int(amax)))
         if amin > amax:
-            raise HTTPException(status_code=400, detail="Минимальный возраст не может быть больше максимального")
+            raise HTTPException(status_code=400, detail="Minimum age can’t be higher than maximum")
         if 'age_min' in update: update['age_min'] = amin
         if 'age_max' in update: update['age_max'] = amax
     if 'notif_push' in update:
@@ -85,9 +85,9 @@ class PhotosReorderBody(BaseModel):
 @api.put("/profile/photos")
 async def reorder_photos(body: PhotosReorderBody, user: dict = Depends(get_current_user)):
     if len(body.photos) > 4:
-        raise HTTPException(status_code=400, detail="Максимум 4 фотографии")
+        raise HTTPException(status_code=400, detail="Maximum 4 photos")
     if not set(body.photos) <= set(user.get('photos') or []):
-        raise HTTPException(status_code=400, detail="Загрузите фото через форму загрузки")
+        raise HTTPException(status_code=400, detail="Upload photos via the upload form")
     await db.users.update_one({"user_id": user['user_id']}, {"$set": {"photos": body.photos}})
     return {"photos": body.photos}
 
@@ -182,7 +182,7 @@ async def _record_visit(viewer: dict, target_id: str) -> None:
         return
     await db.profile_visits.update_one({"viewer": viewer['user_id'], "target": target_id}, {"$set": {"notified_at": iso(now)}})
     try:
-        await fcm.notify_visit(db, target_id, viewer.get("name") or "Кто-то", viewer['user_id'])
+        await fcm.notify_visit(db, target_id, viewer.get("name") or "Someone", viewer['user_id'])
     except Exception as e:
         logger.warning(f"[push] visit notify failed: {e}")
 

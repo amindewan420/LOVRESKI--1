@@ -25,14 +25,14 @@ export async function registerAndSyncToken({ admin = false } = {}) {
   const base = admin ? "/admin/push/token" : "/push/token";
   const key = admin ? ADMIN_TOKEN_KEY : TOKEN_KEY;
   const cfg = await loadPushConfig();
-  if (!cfg?.configured) throw new Error("Firebase ещё не настроен");
+  if (!cfg?.configured) throw new Error("Firebase not configured yet");
   const swUrl = `/firebase-messaging-sw.js?firebaseConfig=${b64(toFirebaseOptions(cfg))}`;
   const reg = await navigator.serviceWorker.register(swUrl, { scope: "/" });
   await navigator.serviceWorker.ready;
   const messaging = await getBrowserMessaging();
-  if (!messaging) throw new Error("FCM не поддерживается");
+  if (!messaging) throw new Error("FCM not supported");
   const token = await getToken(messaging, { vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
-  if (!token) throw new Error("FCM не вернул токен");
+  if (!token) throw new Error("FCM did not return a token");
   const prev = localStorage.getItem(key);
   await client.post(base, { token, platform: "web" });
   if (prev && prev !== token) { try { await client.delete(base, { data: { token: prev } }); } catch { /* noop */ } }
@@ -55,13 +55,13 @@ export function usePushNotifications(currentUser) {
   }, [currentUser]);
 
   const subscribe = useCallback(async () => {
-    if (!supported) throw new Error("Браузер не поддерживает Web Push");
-    if (isIOSNonStandalone()) throw new Error("На iOS сначала добавьте приложение на главный экран");
+    if (!supported) throw new Error("Browser does not support Web Push");
+    if (isIOSNonStandalone()) throw new Error("On iOS, add the app to your home screen first");
     setSubscribing(true);
     try {
       const perm = await Notification.requestPermission();
       setPermission(perm);
-      if (perm !== "granted") throw new Error("Разрешение на уведомления отклонено");
+      if (perm !== "granted") throw new Error("Notification permission denied");
       const token = await registerAndSyncToken();
       setSubscribedToken(token);
       return token;

@@ -19,7 +19,7 @@ export default function EmojiPanel({ open, onClose, onPick }) {
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-md mx-auto bg-white rounded-t-3xl flex flex-col" style={{ maxHeight: "60vh", height: "60vh" }}>
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-          <p className="text-sm font-semibold text-slate-700">Эмодзи</p>
+          <p className="text-sm font-semibold text-slate-700">Emoji</p>
           <button data-testid="emoji-close" onClick={onClose} className="p-1 rounded-full hover:bg-slate-100"><X className="w-4 h-4 text-slate-500" /></button>
         </div>
         <div className="flex gap-1 px-2 py-2 border-b border-slate-100 overflow-x-auto">

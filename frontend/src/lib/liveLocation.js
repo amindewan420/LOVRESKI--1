@@ -54,7 +54,7 @@ export const distanceKm = ([a1, o1], [a2, o2]) => {
   return 2 * R * Math.asin(Math.sqrt(h));
 };
 
-export const fmtDistance = (km) => (km < 1 ? `${Math.round(km * 1000)} м` : `${km.toFixed(km < 10 ? 1 : 0)} км`);
+export const fmtDistance = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(km < 10 ? 1 : 0)} km`);
 
 export const googleMapsUrl = (lat, lng, origin) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}${origin ? `&origin=${origin[0]},${origin[1]}` : ""}`;

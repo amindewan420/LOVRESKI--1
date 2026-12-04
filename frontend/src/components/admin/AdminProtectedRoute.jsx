@@ -6,7 +6,7 @@ import { verifyAdminToken } from "@/lib/adminApi";
 export const AdminCheckingScreen = () => (
   <div data-testid="admin-checking" className="min-h-screen flex flex-col items-center justify-center gap-3 bg-background text-muted-foreground">
     <Shield className="w-8 h-8 text-primary animate-pulse" />
-    <p className="text-sm">Проверка доступа...</p>
+    <p className="text-sm">Checking access...</p>
   </div>
 );
 

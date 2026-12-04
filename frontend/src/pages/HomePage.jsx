@@ -67,7 +67,7 @@ export default function HomePage() {
         setFeed(r.data);
       } else setFeed(data);
     } catch (e) {
-      toast.error("Не удалось загрузить ленту");
+      toast.error("Couldn’t load feed");
     } finally {
       setLoading(false);
     }
@@ -80,14 +80,14 @@ export default function HomePage() {
       // Card stays visible — only the like button switches to the "Liked ✓" state.
       setFeed((f) => f.map((x) => x.user_id === u.user_id ? { ...x, liked: true } : x));
       if (data.match) setMatchUser(data.target || u);
-      else toast.success(<span>Симпатия отправлена <Tx text={u.name} mode="name" /></span>);
-    } catch (e) { if (!e.profileGate) toast.error("Ошибка"); }
+      else toast.success(<span>Like sent <Tx text={u.name} mode="name" /></span>);
+    } catch (e) { if (!e.profileGate) toast.error("Error"); }
   };
   const doPass = async (u) => {
     try {
       await api.post(`/pass/${u.user_id}`);
       setFeed((f) => f.filter((x) => x.user_id !== u.user_id));
-    } catch { toast.error("Ошибка"); }
+    } catch { toast.error("Error"); }
   };
 
   const install = async () => {
@@ -98,7 +98,7 @@ export default function HomePage() {
       return;
     }
     // iOS Safari has no beforeinstallprompt — surface the shelf hint instead.
-    toast.info("Нажмите «Поделиться» → «На экран Домой» чтобы установить");
+    toast.info("Tap “Share” → «Add to Home screen to install");
   };
   const dismissInstall = () => { setShowInstall(false); localStorage.setItem(INSTALL_DISMISS_KEY, "1"); };
 
@@ -107,8 +107,8 @@ export default function HomePage() {
       <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl px-4 pt-4 pb-3 border-b border-border/50">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h1 className="font-display font-black text-2xl tracking-tight">Главная</h1>
-            <p className="text-xs text-muted-foreground">Привет, <Tx text={user?.name} mode="name" /> 👋</p>
+            <h1 className="font-display font-black text-2xl tracking-tight">Home</h1>
+            <p className="text-xs text-muted-foreground">Hi, <Tx text={user?.name} mode="name" /> 👋</p>
           </div>
           <div className="flex items-center gap-2">
             <button data-testid="btn-filters" onClick={() => nav("/settings/discovery")} className="p-2 rounded-full bg-muted hover:bg-muted/70 transition-colors duration-200">
@@ -141,7 +141,7 @@ export default function HomePage() {
             <button
               data-testid="pwa-install-dismiss"
               onClick={dismissInstall}
-              aria-label="Закрыть"
+              aria-label="Close"
               className="p-1.5 rounded-full hover:bg-white/15"
             >
               <X className="w-4 h-4" />
@@ -159,8 +159,8 @@ export default function HomePage() {
           </div>
         ) : feed.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-muted-foreground">Пока никого нет поблизости 😔</p>
-            <button onClick={load} className="mt-4 btn-pill bg-primary text-primary-foreground">Обновить</button>
+            <p className="text-muted-foreground">No one nearby yet 😔</p>
+            <button onClick={load} className="mt-4 btn-pill bg-primary text-primary-foreground">Refresh</button>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3" data-testid="home-grid">

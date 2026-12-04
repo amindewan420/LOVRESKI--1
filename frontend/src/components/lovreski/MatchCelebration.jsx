@@ -28,7 +28,7 @@ export const MatchCelebration = ({ matchUser, onClose }) => {
       <button
         data-testid="match-close"
         onClick={onClose}
-        aria-label="Закрыть"
+        aria-label="Close"
         className="absolute top-5 right-5 p-2 rounded-full bg-white/10 text-white/80 hover:bg-white/20"
       >
         <X className="w-5 h-5" />
@@ -40,7 +40,7 @@ export const MatchCelebration = ({ matchUser, onClose }) => {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.1 }}
       >
-        ЭТО МЭТЧ!
+        IT’S A MATCH!
       </motion.p>
       <motion.h2
         className="font-display font-black text-white text-4xl text-center leading-tight"
@@ -48,7 +48,7 @@ export const MatchCelebration = ({ matchUser, onClose }) => {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.15 }}
       >
-        Взаимная симпатия
+        Mutual Like
       </motion.h2>
 
       {/* Overlapping photos with pulsing heart */}
@@ -60,7 +60,7 @@ export const MatchCelebration = ({ matchUser, onClose }) => {
           className="w-32 h-32 rounded-full border-4 border-white shadow-2xl overflow-hidden bg-white/10 z-10"
         >
           {myPhoto
-            ? <img src={myPhoto} alt="Вы" className="w-full h-full object-cover" />
+            ? <img src={myPhoto} alt="You" className="w-full h-full object-cover" />
             : <div className="w-full h-full flex items-center justify-center text-4xl">🙂</div>}
         </motion.div>
         <motion.div
@@ -89,7 +89,7 @@ export const MatchCelebration = ({ matchUser, onClose }) => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.55 }}
       >
-        Вы и <span className="font-semibold text-white"><Tx text={matchUser.name} mode="name" /></span> понравились друг другу
+        You and <span className="font-semibold text-white"><Tx text={matchUser.name} mode="name" /></span> liked each other
       </motion.p>
 
       <motion.div
@@ -103,14 +103,14 @@ export const MatchCelebration = ({ matchUser, onClose }) => {
           onClick={() => nav(`/chats/${matchUser.user_id}`)}
           className="w-full py-3.5 rounded-full bg-primary text-white font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-lg shadow-primary/30"
         >
-          <MessageCircle className="w-5 h-5" /> Написать сообщение
+          <MessageCircle className="w-5 h-5" /> Send a message
         </button>
         <button
           data-testid="match-continue"
           onClick={onClose}
           className="w-full py-3 rounded-full bg-white/10 text-white/90 font-medium border border-white/20 active:scale-95 transition-transform"
         >
-          Продолжить поиск
+          Continue searching
         </button>
       </motion.div>
     </motion.div>

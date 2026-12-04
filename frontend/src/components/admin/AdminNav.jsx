@@ -6,16 +6,16 @@ import {
 } from "lucide-react";
 
 export const ADMIN_TABS = [
-  { k: "dashboard", l: "Дашборд", short: "Главная", icon: LayoutDashboard, main: true },
-  { k: "support", l: "Verification", short: "Чеки", icon: ReceiptText, main: true },
-  { k: "refunds", l: "Refund Requests", short: "Возвраты", icon: Undo2, main: true },
-  { k: "reports", l: "Жалобы", short: "Жалобы", icon: Flag, main: true },
-  { k: "payments", l: "Платежи", icon: CreditCard },
-  { k: "users", l: "Пользователи", icon: Users },
-  { k: "legal", l: "Правовые", icon: FileText },
+  { k: "dashboard", l: "Dashboard", short: "Home", icon: LayoutDashboard, main: true },
+  { k: "support", l: "Verification", short: "Receipts", icon: ReceiptText, main: true },
+  { k: "refunds", l: "Refund Requests", short: "Refunds", icon: Undo2, main: true },
+  { k: "reports", l: "Reports", short: "Reports", icon: Flag, main: true },
+  { k: "payments", l: "Payments", icon: CreditCard },
+  { k: "users", l: "Users", icon: Users },
+  { k: "legal", l: "Legal", icon: FileText },
   { k: "push", l: "Push", icon: BellRing },
   { k: "calls", l: "Video Calls", icon: Video },
-  { k: "settings", l: "Настройки", icon: Settings },
+  { k: "settings", l: "Settings", icon: Settings },
 ];
 
 const Badge = ({ n, testid, className = "" }) =>
@@ -45,7 +45,7 @@ const MoreSheet = ({ open, onClose, tab, setTab, badges }) => (
           initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }} transition={{ type: "spring", damping: 24 }}
           className="absolute bottom-0 inset-x-0 bg-card rounded-t-3xl border-t border-border p-4 pb-8">
           <div className="flex items-center justify-between mb-3 px-1">
-            <p className="font-display font-bold">Ещё разделы</p>
+            <p className="font-display font-bold">More sections</p>
             <button data-testid="admin-more-close" onClick={onClose} className="p-1.5 rounded-full hover:bg-muted"><X className="w-5 h-5" /></button>
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -78,7 +78,7 @@ const BottomBar = ({ tab, setTab, badges, onMore }) => {
       {ADMIN_TABS.filter((t) => t.main).map((t) => (
         <Item key={t.k} testid={`admin-mtab-${t.k}`} active={tab === t.k} onClick={() => setTab(t.k)} icon={t.icon} label={t.short} n={badges[t.k]} />
       ))}
-      <Item testid="admin-mtab-more" active={moreActive} onClick={onMore} icon={MoreHorizontal} label="Ещё" n={moreBadge} />
+      <Item testid="admin-mtab-more" active={moreActive} onClick={onMore} icon={MoreHorizontal} label="More" n={moreBadge} />
     </nav>
   );
 };

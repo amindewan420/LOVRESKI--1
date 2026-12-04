@@ -22,7 +22,7 @@ export const ProfileCard = ({ user, testid, onLike, onPass, compact = false }) =
           <div className="flex gap-1">
             {user.online && (
               <span className="inline-flex items-center gap-1 bg-emerald-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                <Circle className="w-2 h-2 fill-current" /> онлайн
+                <Circle className="w-2 h-2 fill-current" /> online
               </span>
             )}
             {user.verified && (
@@ -43,7 +43,7 @@ export const ProfileCard = ({ user, testid, onLike, onPass, compact = false }) =
           </h3>
           {user.distance_km != null && (
             <p className="flex items-center gap-1 text-xs opacity-90 mt-0.5">
-              <MapPin className="w-3 h-3" /> {user.distance_km} км
+              <MapPin className="w-3 h-3" /> {user.distance_km} km
             </p>
           )}
         </div>
@@ -61,7 +61,7 @@ export const ProfileCard = ({ user, testid, onLike, onPass, compact = false }) =
             data-testid={`like-btn-${user.user_id}`}
             onClick={() => !user.liked && onLike?.(user)}
             disabled={!!user.liked}
-            aria-label={user.liked ? "Лайкнуто" : "Лайк"}
+            aria-label={user.liked ? "Liked" : "Like"}
             className={`flex-1 min-w-0 px-2 truncate whitespace-nowrap py-2 rounded-full font-semibold text-sm transition-colors duration-200 ${
               user.liked
                 ? "bg-slate-100 text-slate-400 cursor-not-allowed"
