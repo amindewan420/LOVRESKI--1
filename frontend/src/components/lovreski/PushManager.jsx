@@ -16,7 +16,7 @@ export default function PushManager() {
   const { user } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const [showPrompt, setShowPrompt] = useState(false);
 
   // Tap on a background notification → in-app navigation
@@ -60,10 +60,10 @@ export default function PushManager() {
     localStorage.setItem(PROMPT_KEY, "1");
     try {
       const perm = await Notification.requestPermission();
-      if (perm !== "granted") return toast.error(t("push.denied"));
+      if (perm !== "granted") return toast.error(tEn("push.denied"));
       await registerAndSyncToken();
-      toast.success(t("settings.push_on_done"));
-    } catch (e) { toast.error(e.message || t("common.error")); }
+      toast.success(tEn("settings.push_on_done"));
+    } catch (e) { toast.error(e.message || tEn("common.error")); }
   };
   const later = () => { setShowPrompt(false); localStorage.setItem(PROMPT_KEY, "1"); };
 

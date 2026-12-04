@@ -11,7 +11,7 @@ import { useCall } from "@/context/CallContext";
 const WHO = ["matches", "everyone", "one", "nobody"];
 
 export const CallPrivacySettings = () => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const { refreshPrivacy } = useCall();
   const [p, setP] = useState(null);
   const [people, setPeople] = useState([]);
@@ -25,7 +25,7 @@ export const CallPrivacySettings = () => {
     try {
       const { data } = await api.patch("/calls/privacy", patch);
       setP(data); refreshPrivacy();
-    } catch (e) { toast.error(e.response?.data?.detail || t("call.failed")); }
+    } catch (e) { toast.error(e.response?.data?.detail || tEn("call.failed")); }
   };
   if (!p) return null;
 

@@ -15,7 +15,7 @@ const RECONNECT_LIMIT_MS = 20000;
 
 export function CallProvider({ children }) {
   const { user, refresh } = useAuth();
-  const { t: tLive } = useI18n();
+  const { tEn: tLive } = useI18n();
   const tRef = useRef(tLive);
   tRef.current = tLive;
   const t = useCallback((k) => tRef.current(k), []);

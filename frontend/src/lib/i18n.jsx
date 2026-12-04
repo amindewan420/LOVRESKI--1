@@ -98,6 +98,7 @@ const I18nCtx = createContext({
   lang: "en",
   strings: {},
   t: (k, vars) => k,
+  tEn: (k) => k,
   setLang: async () => {},
   loading: false,
 });
@@ -294,7 +295,20 @@ export function I18nProvider({ children }) {
     return v;
   }, [strings]);
 
-  const value = useMemo(() => ({ lang, strings, t, setLang, loading }), [lang, strings, t, setLang, loading]);
+  // Toasts / errors are always English, whatever UI language is selected.
+  const [enStrings, setEnStrings] = useState(null);
+  useEffect(() => {
+    if (lang === "en" || enStrings) return;
+    api.get("/i18n/en").then(({ data }) => setEnStrings(data.strings || {})).catch(() => {});
+  }, [lang, enStrings]);
+  const tEn = useCallback((key, vars) => {
+    const src = lang === "en" ? strings : enStrings;
+    let v = src?.[key] ?? strings[key] ?? key;
+    if (vars) for (const [k, val] of Object.entries(vars)) v = v.replace(`{${k}}`, val);
+    return v;
+  }, [lang, strings, enStrings]);
+
+  const value = useMemo(() => ({ lang, strings, t, tEn, setLang, loading }), [lang, strings, t, tEn, setLang, loading]);
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }
 

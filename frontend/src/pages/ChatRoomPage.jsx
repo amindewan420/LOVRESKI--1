@@ -64,7 +64,7 @@ const useSignedMediaUrl = (url) => {
   return [src, remint];
 };
 
-const MediaBubble = ({ m, onOpen, t }) => {
+const MediaBubble = ({ m, onOpen, t, tEn }) => {
   const [src, onErr] = useSignedMediaUrl(m.media_url);
   if (m.kind === "image") {
     return (
@@ -83,13 +83,13 @@ const MediaBubble = ({ m, onOpen, t }) => {
   const pdf = isPdfMsg(m);
   return (
     <div className="flex items-center gap-2 text-sm">
-      <button type="button" onClick={() => (pdf ? onOpen(m) : downloadChatMedia(m, t))} className="flex items-center gap-2 min-w-0" data-testid={`media-file-${m.message_id}`}>
+      <button type="button" onClick={() => (pdf ? onOpen(m) : downloadChatMedia(m, tEn))} className="flex items-center gap-2 min-w-0" data-testid={`media-file-${m.message_id}`}>
         <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${pdf ? "bg-rose-100 text-rose-600" : "bg-slate-100 text-slate-600"}`}>
           {pdf ? <span className="text-[10px] font-black">PDF</span> : <FileIcon className="w-5 h-5" />}
         </span>
         <span className="underline truncate max-w-[160px] no-translate text-left">{m.file_name || "file"}</span>
       </button>
-      <button type="button" onClick={() => downloadChatMedia(m, t)} className="p-1.5 rounded-full hover:bg-black/5 shrink-0" data-testid={`media-download-${m.message_id}`} aria-label="download">
+      <button type="button" onClick={() => downloadChatMedia(m, tEn)} className="p-1.5 rounded-full hover:bg-black/5 shrink-0" data-testid={`media-download-${m.message_id}`} aria-label="download">
         <Download className="w-4 h-4" />
       </button>
     </div>
@@ -101,7 +101,7 @@ export default function ChatRoomPage() {
   const { id } = useParams();
   const nav = useNavigate();
   const { user, refresh } = useAuth();
-  const { t, lang, setLang } = useI18n();
+  const { t, tEn, lang, setLang } = useI18n();
   const ptx = useContentTx();
   const [soundPrefs, updateSound] = useSoundPrefs();
   const dist = useLiveDistance(id);
@@ -222,7 +222,7 @@ export default function ChatRoomPage() {
       const isBlocked = typeof detail === 'object' && detail?.blocked;
       if (isBlocked || e.response?.status === 402) { setShowBlockPopup(true); refreshStatus(); return; }
       if (e.profileGate) return;
-      toast.error(typeof detail === 'string' ? detail : (detail?.message || t("common.error")));
+      toast.error(typeof detail === 'string' ? detail : (detail?.message || tEn("common.error")));
     }
   };
   const doSend = () => { if (text.trim() && !status.is_blocked) send({ text: text.trim(), kind: "text" }); };
@@ -240,12 +240,12 @@ export default function ChatRoomPage() {
       const { data } = await api.post('/chat/media', { data_url, kind, file_name: file.name });
       await send({ kind, media_url: data.media_url, file_name: file.name, text: kind === 'file' ? file.name : "" });
     } catch (e) {
-      toast.error(e.response?.data?.detail || t("common.error"));
+      toast.error(e.response?.data?.detail || tEn("common.error"));
     } finally { setUploading(false); }
   };
   const startRecording = async () => {
     if (recording || status.is_blocked) return;
-    if (!soundPrefs.micEnabled) return toast.error(t("sound.mic_off"), { action: { label: t("sound.open_settings"), onClick: () => nav("/settings") } });
+    if (!soundPrefs.micEnabled) return toast.error(tEn("sound.mic_off"), { action: { label: tEn("sound.open_settings"), onClick: () => nav("/settings") } });
     if (!navigator.mediaDevices?.getUserMedia) return toast.error("Microphone unavailable");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -292,9 +292,9 @@ export default function ChatRoomPage() {
         ? prev.map((x) => idSet.has(x.message_id) ? { ...x, deleted: true, text: "", media_url: null, file_name: null, gift_key: null, location: null } : x)
         : prev.filter((x) => !idSet.has(x.message_id)));
       exitSelect();
-      toast.success(t("chat.deleted_toast"));
+      toast.success(tEn("chat.deleted_toast"));
     } catch (e) {
-      toast.error(e.response?.data?.detail || t("common.error"));
+      toast.error(e.response?.data?.detail || tEn("common.error"));
     }
   };
 
@@ -349,7 +349,7 @@ export default function ChatRoomPage() {
   // ─── Scroll to (and highlight) a specific message ─────────────────────
   const scrollToMessage = (mid) => {
     const el = document.getElementById(`m-${mid}`);
-    if (!el) { toast(t("chat.original_deleted")); return; }
+    if (!el) { toast(tEn("chat.original_deleted")); return; }
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     clearTimeout(highlightTimerRef.current);
     setHighlightId(mid);
@@ -369,7 +369,7 @@ export default function ChatRoomPage() {
   const [locBusy, setLocBusy] = useState(false);
   const noCoinsForLocation = () => {
     setShowLocation(false);
-    toast.error(t("chat.loc_no_coins"), { duration: 5000 });
+    toast.error(tEn("chat.loc_no_coins"), { duration: 5000 });
     nav("/premium");
   };
   const shareLocation = () => {
@@ -384,13 +384,13 @@ export default function ChatRoomPage() {
       setMsgs((prev) => prev.some((x) => x.message_id === data.message_id) ? prev : [...prev, data]);
       setShowLocation(false); setReply(null);
       if (live) startLiveShare(data.message_id, data.location_expires_at);
-      toast.success(t("chat.loc_sent").replace("{n}", LOCATION_COST));
+      toast.success(tEn("chat.loc_sent").replace("{n}", LOCATION_COST));
       refreshStatus(); refresh(); scrollBottom();
     } catch (e) {
       if (e.response?.status === 402) { refreshStatus(); return noCoinsForLocation(); }
       if (e.profileGate) return;
       const d = e.response?.data?.detail;
-      toast.error(typeof d === "string" ? d : d?.message || t("common.error"));
+      toast.error(typeof d === "string" ? d : d?.message || tEn("common.error"));
     } finally { setLocBusy(false); }
   };
   const onLocationExpired = useCallback((mid) => {
@@ -594,7 +594,7 @@ export default function ChatRoomPage() {
                       ) : m.kind === "location" && !locked ? (
                         <LocationBubble m={m} mine={mine} onExpire={onLocationExpired} />
                       ) : ["image", "voice", "video", "file"].includes(m.kind) && m.media_url ? (
-                        <MediaBubble m={m} onOpen={setViewMedia} t={t} />
+                        <MediaBubble m={m} onOpen={setViewMedia} t={t} tEn={tEn} />
                       ) : (
                         <p data-testid={`msg-text-${m.message_id}`} className={`whitespace-pre-wrap break-words text-[15px] leading-snug no-translate transition-opacity ${isPending(m.text) ? "opacity-50 animate-pulse" : ""}`}>
                           {showOrig.has(m.message_id) ? m.text : tx(m.text)}

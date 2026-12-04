@@ -39,7 +39,7 @@ const CharCounter = ({ len, max, testid }) => (
 export default function ProfilePage() {
   const { user, refresh, logout } = useAuth();
   const { theme, toggle } = useTheme();
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const ctx = useContentTx();
   const [focused, setFocused] = useState(null);
   // Translated text while reading; the original stored text while editing.
@@ -56,7 +56,7 @@ export default function ProfilePage() {
   const formReady = form.user_id !== undefined || Object.keys(form).length > 0;
   useEffect(() => {
     if (!gateMode || !user || !formReady) return;
-    if (!missingKey) { toast.success(t("gate.done")); setParams({}, { replace: true }); return; }
+    if (!missingKey) { toast.success(tEn("gate.done")); setParams({}, { replace: true }); return; }
     setMode("edit");
     const first = missingKey.split(",")[0];
     const el = document.querySelector(`[data-testid="${first === "photos" ? "section-photos" : `field-${first}`}"]`);
@@ -361,7 +361,7 @@ export default function ProfilePage() {
         <button data-testid="coin-card" onClick={() => nav("/premium")} className="p-4 rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground text-left hover:scale-[1.02] transition-transform duration-200">
           <p className="text-[10px] uppercase tracking-widest opacity-80 flex items-center gap-1"><Coins className="w-3 h-3" /> Balance</p>
           <p className="font-display font-black text-2xl mt-1">{user.coins || 0} 🪙</p>
-          <p className="text-[11px] mt-1 opacity-90 font-semibold">Top up → →</p>
+          <p className="text-[11px] mt-1 opacity-90 font-semibold">Top up →</p>
         </button>
       </section>
 
@@ -393,7 +393,7 @@ export default function ProfilePage() {
           ) : (
             <>
               <p className="font-display font-black text-lg mt-1">Inactive</p>
-              <button onClick={() => nav("/premium")} className="text-[10px] text-primary font-bold hover:underline">Activate → →</button>
+              <button onClick={() => nav("/premium")} className="text-[10px] text-primary font-bold hover:underline">Activate →</button>
             </>
           )}
         </div>

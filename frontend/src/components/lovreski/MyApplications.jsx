@@ -22,7 +22,7 @@ const Overlay = ({ children, onClose, testid }) => (
 );
 
 const AppCard = ({ s, onLongPress }) => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const timer = useRef(null);
   const st = STATUS[s.status] || STATUS.pending;
   const start = () => { clearTimeout(timer.current); timer.current = setTimeout(() => { navigator.vibrate?.(20); onLongPress(s); }, 550); };
@@ -49,7 +49,7 @@ const AppCard = ({ s, onLongPress }) => {
 
 // "My requests" — long-press a card → Delete → confirm → hidden for this user only (soft delete).
 export const MyApplications = ({ items, onRemoved }) => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const [menu, setMenu] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -58,10 +58,10 @@ export const MyApplications = ({ items, onRemoved }) => {
     try {
       await api.patch(`/support/my/${confirm.submission_id}/hide`);
       onRemoved(confirm.submission_id);
-      toast.success(t("apps.toast.removed"));
+      toast.success(tEn("apps.toast.removed"));
       setConfirm(null);
     } catch (e) {
-      toast.error(e.response?.data?.detail || t("apps.toast.remove_failed"));
+      toast.error(e.response?.data?.detail || tEn("apps.toast.remove_failed"));
     } finally { setBusy(false); }
   };
   if (!items.length) return null;

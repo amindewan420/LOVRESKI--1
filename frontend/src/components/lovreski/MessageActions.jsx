@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { Copy, Reply, Trash2, CheckSquare, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -50,13 +51,14 @@ const Row = ({ testid, onClick, icon: Icon, children, danger }) => (
 
 // Long-press menu: [Copy] [Reply] [Select] [Delete for me] [Delete for everyone]
 export const MessageActionSheet = ({ m, uid, t, copyValue, onClose, onReply, onSelect, onDelete }) => {
+  const { tEn } = useI18n();
   if (!m) return null;
   const isText = (m.kind === "text" || m.kind === "emoji") && !m.deleted && !m.locked && !!m.text;
   return (
     <Sheet testid="action-sheet" onClose={onClose}>
       <div className="grid grid-cols-3 gap-2 mb-3">
         {isText && (
-          <button data-testid="action-copy-btn" onClick={() => { onClose(); copyText(copyValue, t); }} className="flex flex-col items-center gap-1 py-3 rounded-2xl bg-sky-50 text-sky-700 text-xs font-semibold"><Copy className="w-5 h-5" />{t("chat.copy")}</button>
+          <button data-testid="action-copy-btn" onClick={() => { onClose(); copyText(copyValue, tEn); }} className="flex flex-col items-center gap-1 py-3 rounded-2xl bg-sky-50 text-sky-700 text-xs font-semibold"><Copy className="w-5 h-5" />{t("chat.copy")}</button>
         )}
         {!m.deleted && (
           <button data-testid="action-reply-btn" onClick={() => { onClose(); onReply(m); }} className="flex flex-col items-center gap-1 py-3 rounded-2xl bg-primary/10 text-primary text-xs font-semibold"><Reply className="w-5 h-5" />{t("chat.reply")}</button>

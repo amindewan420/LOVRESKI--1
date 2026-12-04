@@ -1,0 +1,40 @@
+{
+  "summary": "Regression test of RU->EN hardcoded string conversion (47 files). Backend: 9/9 new pytest checks pass (wrong password 'Incorrect password', existing email 'Email already exists', like self 'You can't like yourself', 11 interests 'Maximum 10 interests', age min>max English, 401/admin-login English, /api/i18n/en+ru OK, chat send OK). Source scan: Cyrillic left only in the intended places (I18N_BASE_RU, i18n.jsx native names, profile.py interest sets, demo.py, LLM prompt, SBP recipient). Frontend (390x844): new visitor gets lovreski_lang='en' and an English login; wrong-password toast English; with English selected, Home/Discover/Likes/Chats/Chat room/Profile (edit+preview)/Other profile/Settings/Premium/Purchase history show no Cyrillic apart from 'Ал Амин Д.'; no page errors. The profile gate modal is English. A match_a->match_b UI message sent fine. Admin login plus all 10 tabs show no Cyrillic, even with lang=ru (DOM auto-translator off). Problems found: (1) toasts that use t() keys (~47 calls, e.g. Premium copy 'Номер скопирован ✓') are still Russian when the UI is Russian, which goes against 'toasts English for everyone'; (2) duplicated text from the replacement script; (3) Russian UI now mixes in English labels that used to be hardcoded Russian.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ProfilePage coin card", "issue": "Duplicated arrow: 'Top up → →'", "selector": "[data-testid='coin-card']", "priority": "LOW"},
+      {"component": "ProfilePage premium card", "issue": "Duplicated arrow: 'Activate → →'", "selector": "[data-testid='premium-card']", "priority": "LOW"},
+      {"component": "AdminPage SBP settings card", "issue": "Duplicated word in heading: 'SBP SBP number (Sberbank)'", "selector": "AdminPage.jsx h3", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Toasts in Russian UI", "issue": "User asked for errors/toasts in English for everyone, but toasts built with t() keys still switch language. Confirmed: in Russian, Premium copy SBP shows 'Номер скопирован ✓'; in English it shows 'Number copied ✓'. Affected files: PremiumPage, SettingsPage, ChatRoomPage, ProfilePage, MyApplications, MessageActions, ChatMediaViewer, LocationShare, PushManager, CallLayer, CallContext (~36 toast(t(..)) calls plus ~11 '|| t(..)' fallbacks)", "affected_selectors": ["[data-testid='btn-copy-phone']"]}
+    ],
+    "design_issues": [
+      {"screen": "Russian UI (language_pref=ru)", "issues": ["Labels that used to be hardcoded Russian are now English even when Russian is selected, e.g. Purchase history page: 'Purchase history', 'Total purchased', 'Pending' under Russian bottom nav ('Главная/Поиск...'). Same in other converted files (ProfilePage stats cards, OtherProfilePage, Landing). Russian users now see mixed-language screens. To fix, move these strings to t() keys (add RU to I18N_BASE_RU)."]},
+      {"screen": "Admin Users tab", "issues": ["User cards with no photo show empty bordered image boxes (looks broken). Not related to this change."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_english_messages_iter55.py", "/app/test_reports/pytest/iter55.xml"],
+  "action_items": [
+    "Fix duplicated text from the replacement script: 'Top up → →' and 'Activate → →' in ProfilePage.jsx, and 'SBP SBP number (Sberbank)' in AdminPage.jsx. Grep the diff for similar doubles.",
+    "Decide on toast policy: to make toasts English for everyone, replace toast(t('...')) calls with English literals (or English lookups); for now they follow the UI language.",
+    "Optional: in Russian mode, hardcoded English page labels (PurchaseHistoryPage etc.) mix with t() Russian; move them to i18n keys if Russian UI should stay fully Russian."
+  ],
+  "critical_code_review_comments": [
+    "The only Cyrillic left in source is in the intended allow-list (server.py lines 978-1288 I18N_BASE_RU, i18n.jsx native names, routers/i18n.py and coins.py SBP recipient, translation.py prompt example, profile.py interest sets, demo.py).",
+    "i18n.jsx default lang is 'en' in both the context default and useState. The saved user language_pref still overrides it after login (testuser1/match_a/match_b have 'ru').",
+    "No logic comparisons were changed in the diff: string replacements only touched displayed text. Enum values (male/female etc.) are unchanged.",
+    "The DOM auto-translator only acts on Cyrillic and is skipped for lang=ru. With English source strings, the Russian UI no longer gets hardcoded text translated, which causes the mixed-language screens."
+  ],
+  "updated_files": ["/app/backend/tests/test_english_messages_iter55.py"],
+  "success_rate": {"backend": "100%", "frontend": "90%"},
+  "test_credentials": "testuser1/match_a/match_b password123; admin admin@lovreski.ru / LovreskiAdmin2026! (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None. Three TEST_iter55 messages match_a->match_b were created and then deleted (scope=everyone). testuser1 language_pref was switched to en for testing and restored to its original 'ru'. One failed admin login was attempted (counts toward the IP rate limit).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All 3 test users have language_pref='ru', so after login the UI switches to Russian even though the default is 'en'. To check English, switch language in Settings (settings-language-row -> lang-en) and restore it afterwards. On mobile, use JS element.click() for btn-copy-phone/bottom-area buttons: a force click at coordinates can hit the bottom nav. Old backend tests asserting Russian messages are expected to fail."
+}

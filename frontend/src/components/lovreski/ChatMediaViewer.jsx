@@ -81,7 +81,7 @@ const ImageZoom = ({ url, onError }) => (
 );
 
 export const ChatMediaViewer = ({ m, onClose }) => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const [st, setSt] = useState({ loading: true, progress: 0, blob: null, url: "", error: false });
   const [saving, setSaving] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -103,7 +103,7 @@ export const ChatMediaViewer = ({ m, onClose }) => {
   const save = async () => {
     if (!st.blob) return;
     setSaving(true);
-    try { await saveChatMedia(m, st.blob, t); } catch { toast.error(t("media.download_failed")); } finally { setSaving(false); }
+    try { await saveChatMedia(m, st.blob, tEn); } catch { toast.error(tEn("media.download_failed")); } finally { setSaving(false); }
   };
 
   return (
@@ -129,7 +129,7 @@ export const ChatMediaViewer = ({ m, onClose }) => {
             <p className="font-semibold">{t("media.load_failed")}</p>
             <div className="flex gap-2">
               <button data-testid="media-viewer-retry" onClick={() => setAttempt((a) => a + 1)} className="px-4 py-2 rounded-full bg-white text-black text-sm font-semibold">{t("media.retry")}</button>
-              <button data-testid="media-viewer-try-download" onClick={() => downloadChatMedia(m, t)} className="px-4 py-2 rounded-full bg-white/15 text-sm">{t("media.try_download")}</button>
+              <button data-testid="media-viewer-try-download" onClick={() => downloadChatMedia(m, tEn)} className="px-4 py-2 rounded-full bg-white/15 text-sm">{t("media.try_download")}</button>
             </div>
           </div>
         ) : pdf ? (

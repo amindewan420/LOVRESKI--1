@@ -14,7 +14,7 @@ const Avatar = ({ u, size = "w-20 h-20" }) => (
 );
 
 const Preflight = () => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const { preflight, setPreflight, confirmCall, privacy } = useCall();
   return (
     <Dialog open={!!preflight} onOpenChange={(o) => !o && setPreflight(null)}>
@@ -35,7 +35,7 @@ const Preflight = () => {
 };
 
 const Incoming = () => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const { call, acceptCall, declineCall } = useCall();
   if (call?.status !== "incoming") return null;
   return (
@@ -53,7 +53,7 @@ const Incoming = () => {
 };
 
 const CoinNotice = () => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const nav = useNavigate();
   const { notice, setNotice } = useCall();
   const ended = notice?.kind === "ended_coins";
@@ -71,15 +71,15 @@ const CoinNotice = () => {
 
 const REASONS = ["inappropriate", "harassment", "fake", "other"];
 const Report = () => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const { reportTarget, setReportTarget } = useCall();
   const [busy, setBusy] = useState(false);
   const send = async (r) => {
     setBusy(true);
     try {
       await api.post("/report", { target_user_id: reportTarget.user_id, reason: `video_call: ${r}` });
-      toast.success(t("call.report_sent")); setReportTarget(null);
-    } catch { toast.error(t("call.failed")); } finally { setBusy(false); }
+      toast.success(tEn("call.report_sent")); setReportTarget(null);
+    } catch { toast.error(tEn("call.failed")); } finally { setBusy(false); }
   };
   return (
     <Dialog open={!!reportTarget} onOpenChange={(o) => !o && setReportTarget(null)}>

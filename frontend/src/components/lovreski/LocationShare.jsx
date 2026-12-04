@@ -33,7 +33,7 @@ const ClickToMove = ({ onPick }) => {
 };
 
 export const SafetyNote = ({ compact }) => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   return (
     <div data-testid="location-safety-note" className={`flex gap-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 ${compact ? "px-2 py-1 text-[10px]" : "px-3 py-2 text-xs"}`}>
       <ShieldCheck className={`${compact ? "w-3 h-3" : "w-4 h-4"} shrink-0 mt-0.5`} />
@@ -43,7 +43,7 @@ export const SafetyNote = ({ compact }) => {
 };
 
 export const LocationPicker = ({ open, onClose, onSend, fallback, coins = 0, cost = 2, busy = false }) => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const [pos, setPos] = useState(null);
   const [place, setPlace] = useState("");
   const [locating, setLocating] = useState(false);
@@ -143,7 +143,7 @@ export async function openLocationLink(token, t) {
 }
 
 export const LocationBubble = ({ m, place, mine, onExpire }) => {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const loc = m.location;
   const left = useCountdown(m.location_expires_at);
   const [, force] = useState(0);
@@ -159,8 +159,8 @@ export const LocationBubble = ({ m, place, mine, onExpire }) => {
     );
   }
   const pos = [loc.lat, loc.lng];
-  const open = async () => { const r = await openLocationLink(loc.token, t); if (r?.distance != null) setDist(r.distance); };
-  const copy = () => copyText(`${window.location.origin}/l/${loc.token}`, t);
+  const open = async () => { const r = await openLocationLink(loc.token, tEn); if (r?.distance != null) setDist(r.distance); };
+  const copy = () => copyText(`${window.location.origin}/l/${loc.token}`, tEn);
   const liveActive = mine && loc.live && isLiveActive(m.message_id);
   return (
     <div className="w-56" data-testid={`location-bubble-${m.message_id}`}>

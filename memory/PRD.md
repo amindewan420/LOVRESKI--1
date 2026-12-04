@@ -203,3 +203,9 @@ Currently on Emergent (React + FastAPI + MongoDB). For amvera.cloud deployment, 
 - frontend: context/CallContext.jsx, lib/rtc.js (perfect negotiation, ICE restart, adaptive scaleResolutionDownBy), components/lovreski/call/* (CallWindow docked/pip/full, drag/resize/zoom-crop, controls, preflight, incoming, coin dialogs, report), Settings CallPrivacySettings, Admin CallsTab
 - Metered TURN live (METERED_DOMAIN + METERED_API_KEY; key may be account Secret Key — code auto-resolves a credential apiKey via /api/v2/turn/credentials)
 - 2026-06: Live distance in chat header (GET /api/chat/distance/{id}, 10s poll + watchPosition only while chat visible; hidden if other location off or >10 min old; POST /api/profile/location/off on permission denied; m below 1 km)
+
+## 2026-06 English conversion
+- All hardcoded Cyrillic in frontend/src (except lib/i18n.jsx native names) and backend (except I18N_BASE_RU, profile.py interest sets, demo.py seed, LLM prompts, SBP recipient "Ал Амин Д.") converted to English via mapping script
+- Default UI language = en for new visitors; dates en-GB
+- Toasts always English: i18n exposes tEn() (loads /api/i18n/en bundle); toast lines use tEn; CallContext uses tEn
+- Known: Russian UI shows some English labels (previously hardcoded RU) — offer to move them to t() keys

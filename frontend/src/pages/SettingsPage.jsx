@@ -19,7 +19,7 @@ import { useLegalDocs, LegalDocView } from "@/components/lovreski/LegalDoc";
 export default function SettingsPage() {
   const { user, refresh, logout } = useAuth();
   const nav = useNavigate();
-  const { t, lang, setLang } = useI18n();
+  const { t, tEn, lang, setLang } = useI18n();
   const langMeta = getLangMeta(lang);
   const [section, setSection] = useState(null);
   const { docs: legalDocs, error: legalError } = useLegalDocs();
@@ -175,8 +175,8 @@ export default function SettingsPage() {
                 onClick={async () => {
                   try {
                     const r = await push.sendTest();
-                    toast.success(t("settings.push_test_sent") + (r?.sent ? ` (${r.sent})` : ""));
-                  } catch (e) { toast.error(e?.response?.data?.detail || t("common.error")); }
+                    toast.success(tEn("settings.push_test_sent") + (r?.sent ? ` (${r.sent})` : ""));
+                  } catch (e) { toast.error(e?.response?.data?.detail || tEn("common.error")); }
                 }}
                 className="w-full text-left text-sm py-2 text-primary"
               >
@@ -186,7 +186,7 @@ export default function SettingsPage() {
                 data-testid="btn-push-off"
                 disabled={push.subscribing}
                 onClick={async () => {
-                  try { await push.unsubscribe(); toast.success(t("settings.push_off_done")); } catch { toast.error(t("common.error")); }
+                  try { await push.unsubscribe(); toast.success(tEn("settings.push_off_done")); } catch { toast.error(tEn("common.error")); }
                 }}
                 className="w-full text-left text-sm py-2 text-red-500 flex items-center gap-2"
               >
@@ -198,8 +198,8 @@ export default function SettingsPage() {
               data-testid="btn-push-on"
               disabled={push.subscribing}
               onClick={async () => {
-                try { await push.subscribe(); toast.success(t("settings.push_on_done")); }
-                catch (e) { toast.error(e?.message || t("common.error")); }
+                try { await push.subscribe(); toast.success(tEn("settings.push_on_done")); }
+                catch (e) { toast.error(e?.message || tEn("common.error")); }
               }}
               className="w-full btn-pill bg-primary text-primary-foreground disabled:opacity-60"
             >
@@ -254,7 +254,7 @@ const Row = ({ label, children }) => (
 );
 
 function RefundForm() {
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const [f, setF] = useState({ full_name: "", email: "", reason: "" });
   const [receipt, setReceipt] = useState("");
   const [fileName, setFileName] = useState("");
@@ -264,7 +264,7 @@ function RefundForm() {
   const pick = (file) => {
     if (!file) return;
     const err = receiptFileError(file);
-    if (err) { toast.error(t(err, { mb: RECEIPT_MAX_MB })); return; }
+    if (err) { toast.error(tEn(err, { mb: RECEIPT_MAX_MB })); return; }
     setFileName(file.name);
     readReceipt(file).then(setReceipt).catch(() => toast.error("Failed to read file"));
   };

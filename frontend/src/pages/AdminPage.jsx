@@ -641,7 +641,7 @@ export default function AdminPage() {
         {tab === "settings" && (
           <div className="max-w-lg space-y-6">
             <div className="p-5 rounded-2xl bg-card border border-border">
-              <h3 className="font-display font-bold mb-1">SBP SBP number (Sberbank)</h3>
+              <h3 className="font-display font-bold mb-1">SBP number (Sberbank)</h3>
               <p className="text-xs text-muted-foreground mb-3">
                 This number is used to receive SBP payments. It <b>is encrypted in the database</b> and is never shown to users — not on the payment page or in the source code.
                 Users pay from <b>any bank</b>, and the money is credited only to Sberbank using this number.

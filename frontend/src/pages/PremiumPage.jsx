@@ -16,7 +16,7 @@ import { motion, AnimatePresence } from "framer-motion";
 export default function PremiumPage() {
   const { user, refresh } = useAuth();
   const nav = useNavigate();
-  const { t } = useI18n();
+  const { t, tEn } = useI18n();
   const [packages, setPackages] = useState([]);
   const [sbpPhone, setSbpPhone] = useState("");
   const [selectedPkg, setSelectedPkg] = useState(null); // visual only
@@ -41,8 +41,8 @@ export default function PremiumPage() {
 
   const copyPhone = async () => {
     // Always copy raw digits — banking apps expect E.164 without spaces
-    try { await navigator.clipboard.writeText(sbpPhone); toast.success(t("premium.toast.copied")); }
-    catch { toast.error(t("premium.toast.copy_failed")); }
+    try { await navigator.clipboard.writeText(sbpPhone); toast.success(tEn("premium.toast.copied")); }
+    catch { toast.error(tEn("premium.toast.copy_failed")); }
   };
 
   // Human-readable formatting for RU mobile numbers: +7 XXX XXX XX XX
@@ -58,13 +58,13 @@ export default function PremiumPage() {
   const onPickFile = (file) => {
     if (!file) return;
     const err = receiptFileError(file);
-    if (err) return toast.error(t(err, { mb: RECEIPT_MAX_MB }));
+    if (err) return toast.error(tEn(err, { mb: RECEIPT_MAX_MB }));
     setReceiptFile(file);
-    readReceipt(file).then(setReceiptDataUrl).catch(() => toast.error(t("premium.toast.read_failed")));
+    readReceipt(file).then(setReceiptDataUrl).catch(() => toast.error(tEn("premium.toast.read_failed")));
   };
 
   const submitReceipt = async () => {
-    if (!receiptDataUrl) return toast.error(t("premium.toast.need_receipt"));
+    if (!receiptDataUrl) return toast.error(tEn("premium.toast.need_receipt"));
     setSubmitting(true);
     try {
       await api.post("/support/receipt", {
@@ -72,11 +72,11 @@ export default function PremiumPage() {
         receipt_data_url: receiptDataUrl,
         message: message || null,
       });
-      toast.success(t("premium.toast.sent"));
+      toast.success(tEn("premium.toast.sent"));
       setSupportOpen(false); setReceiptFile(null); setReceiptDataUrl(""); setMessage("");
       load();
     } catch (e) {
-      toast.error(e.response?.data?.detail || t("premium.toast.send_error"));
+      toast.error(e.response?.data?.detail || tEn("premium.toast.send_error"));
     } finally { setSubmitting(false); }
   };
 
