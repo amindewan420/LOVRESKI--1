@@ -211,3 +211,8 @@ Currently on Emergent (React + FastAPI + MongoDB). For amvera.cloud deployment, 
 - Known: Russian UI shows some English labels (previously hardcoded RU) — offer to move them to t() keys
 - 2026-06: Profile section verified 0 Cyrillic in EN; legacy Russian interest values shown via content translation (Tx); Settings name input shows transliterated name when not focused
 - 2026-06: Settings verified 0 Cyrillic in EN (all sections, sheets, 6 legal docs); call privacy person picker shows transliterated names
+
+## 2026-06 English is PRIMARY language
+- backend/i18n_base_en.py I18N_BASE_EN = primary dict; server.I18N_BASE_RU = Russian (secondary); /api/i18n/en returns EN base, /ru returns RU over EN, others translated from EN (cached i18n_cache by version hash of both)
+- ADD EVERY NEW UI KEY TO BOTH I18N_BASE_EN and I18N_BASE_RU (I18N_EN_OVERRIDES removed)
+- Demo seed + existing demo users converted to English (startup migrate_demo_to_english, idempotent)

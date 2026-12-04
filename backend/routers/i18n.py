@@ -3,127 +3,7 @@ from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field
 from translation import translate_texts
 
-# Exact English wording for profile options (source of truth for stored values)
-I18N_EN_OVERRIDES = {"profile.interests.romance": "Romance & Passion", "profile.interests.romance.kisses": "Kisses", "profile.interests.romance.hugs": "Hugs", "profile.interests.romance.flirt": "Flirt", "profile.interests.romance.romantic_dinners": "Romantic dinners", "profile.interests.romance.compliments": "Compliments", "profile.interests.romance.massage": "Massage", "profile.interests.romance.touching": "Touching", "profile.interests.romance.watch_romantic_movies": "Watch romantic movies", "profile.interests.romance.underwear": "Underwear", "profile.interests.romance.deep_conversations": "Deep conversations", "profile.interests.romance.dramas": "Dramas", "profile.interests.romance.spontaneous_surprises": "Spontaneous surprises", "profile.interests.romance.video_games": "Video Games", "profile.interests.romance.fashion_and_beauty": "Fashion and Beauty", "profile.interests.romance.cars": "Cars", "profile.interests.romance.it_and_tech": "IT and Tech", "profile.interests.romance.psychology": "Psychology", "profile.interests.romance.meditation": "Meditation", "profile.interests.romance.language_learning": "Language Learning", "profile.interests.romance.dancing": "Dancing", "profile.interests.romance.make_love": "Make Love", "profile.interests.romance.fan_fiction": "Fan Fiction", "profile.interests.social": "Social Life", "profile.interests.social.travel": "Travel", "profile.interests.social.shopping": "Shopping", "profile.interests.social.camping": "Camping", "profile.interests.social.museums_and_galleries": "Museums and Galleries", "profile.interests.social.partying_and_clubbing": "Partying and Clubbing", "profile.interests.social.meeting_with_friends": "Meeting with Friends", "profile.interests.social.active_recreation": "Active Recreation", "profile.interests.social.karaoke": "Karaoke", "profile.interests.social.art": "Art", "profile.interests.creative": "Quizzes & Creativity", "profile.interests.creative.photography": "Photography", "profile.interests.creative.music": "Music", "profile.interests.creative.design": "Design", "profile.interests.creative.makeup": "Makeup", "profile.interests.creative.blogging": "Blogging", "profile.interests.creative.painting": "Painting", "profile.interests.active": "Active Lifestyle", "profile.interests.active.running": "Running", "profile.interests.active.yoga": "Yoga", "profile.interests.active.fitness": "Fitness", "profile.interests.active.walks": "Walks", "profile.interests.active.mountain_climbing": "Mountain Climbing", "profile.interests.active.swimming": "Swimming", "profile.interests.active.horseback_riding": "Horseback Riding", "profile.interests.food": "Food & Drinks", "profile.interests.food.healthy_eating": "Healthy Eating", "profile.interests.food.coffee_and_tea": "Coffee and Tea", "profile.interests.food.drink_with_friends": "Drink with Friends", "profile.interests.food.spicy_food": "Spicy Food", "profile.interests.sports": "Sports", "profile.interests.sports.football": "Football", "profile.interests.sports.basketball": "Basketball", "profile.interests.sports.hockey": "Hockey", "profile.interests.sports.swimming": "Swimming", "profile.interests.home": "Home Time", "profile.interests.home.cooking": "Cooking", "profile.interests.home.board_games": "Board Games", "profile.interests.home.books": "Books", "profile.interests.personal": "Personal Development", "profile.interests.personal.online_learning": "Online Learning", "profile.interests.personal.travel": "Travel", "profile.interests.personal.cartoons": "Cartoons", "profile.goal.long_term": "Long-term commitment", "profile.goal.chat": "To chat and meet new people", "profile.goal.friendship": "Friendship", "profile.goal.experience": "New Experience", "profile.relationship.single": "Single", "profile.relationship.multiple": "Multiple", "profile.relationship.complicated": "Complicated", "profile.relationship.taken": "Taken", "profile.relationship.not_to_answer": "Not to answer", "profile.kids.no_kids": "No kids", "profile.kids.i_have_kids": "I have kids", "profile.kids.no_answer": "No answer", "profile.smoking.dont_smoke": "Don't smoke", "profile.smoking.rarely": "Rarely", "profile.smoking.smoke": "Smoke", "profile.smoking.not_to_answer": "Not to answer", "profile.alcohol.dont_drink": "Don't drink", "profile.alcohol.rarely": "Rarely", "profile.alcohol.drink": "Drink", "profile.alcohol.not_to_answer": "Not to answer"}
-
-I18N_EN_OVERRIDES.update({
-    "premium.back": "← Back", "premium.title": "Premium & Coins", "premium.balance": "Your balance",
-    "premium.active": "Premium active", "premium.activate_hint": "Activate Premium to unlock all features",
-    "premium.purchase_history": "Purchase history →", "premium.choose_package": "Choose a package",
-    "premium.popular": "Popular", "premium.coins_unit": "coins", "premium.per_coin": "₽ / coin",
-    "premium.package_note": "Selecting a package does not start payment automatically — pay manually and send the receipt below.",
-    "premium.sbp_label": "SBP number for payment", "premium.copy": "Copy",
-    "premium.recipient_label": "Recipient:", "premium.recipient_name": "Ал Амин Д.",
-    "premium.any_bank": "Pay from any bank (Sber, T-Bank, Alfa, VTB, etc.)",
-    "premium.rules_title": "PREMIUM ACTIVATION RULES",
-    "premium.rule_1": "First copy the SBP phone number. Open your bank app, paste the copied number, choose your favourite Premium package, and pay the exact amount.",
-    "premium.rule_2": "After making the payment, you MUST send the payment receipt/screenshot to the Support Section.",
-    "premium.rule_3": "Admin will verify every receipt manually. If payment is NOT received in the account, premium will NOT be activated — even if a receipt is submitted.",
-    "premium.rule_4": "Premium activation time is strictly: Moscow time 9 PM – 11:59 PM (daily).",
-    "premium.rule_5": "Before making a premium payment, the user must verify that the recipient's banking name is \"{name}\".",
-    "premium.rule_6": "The user can select their preferred bank (e.g., Sberbank, VTB, etc.) before proceeding with payment.",
-    "premium.rule_7": "Admin advice: add new coins / renew your Premium BEFORE it expires to avoid interruption.",
-    "premium.support_button": "Premium Activation Support",
-    "premium.support_subtitle": "Upload your receipt for admin verification",
-    "premium.upload_receipt": "Upload Receipt", "premium.message_label": "Message (optional)",
-    "premium.message_placeholder": "Short message...", "premium.submit_button": "Submit to Admin",
-    "premium.file_required_note": "File is required. Message is optional.",
-    "premium.toast.copied": "Number copied ✓", "premium.toast.copy_failed": "Couldn't copy",
-    "premium.toast.read_failed": "Couldn't read the file", "premium.toast.need_receipt": "Upload a receipt",
-    "premium.toast.sent": "✅ Receipt sent! The admin will verify it and activate Premium.",
-    "premium.toast.send_error": "Sending failed",
-    "receipt.err.type": "Only JPG, PNG or PDF", "receipt.err.size": "File is larger than {mb} MB",
-    "receipt.err.empty": "File is empty",
-    "apps.title": "My applications", "apps.hint": "Press and hold an application to remove it from history",
-    "apps.status.verified": "Approved", "apps.status.rejected": "Rejected", "apps.status.pending": "Pending",
-    "apps.reason": "Reason:", "apps.delete": "Delete", "apps.cancel": "Cancel",
-    "apps.confirm_title": "Remove this application from history?",
-    "apps.confirm_body": "This can't be undone. Your Premium and coins won't change.",
-    "apps.toast.removed": "Removed from history", "apps.toast.remove_failed": "Couldn't delete",
-    "settings.section.sound": "Sound & Audio", "sound.enable": "Notification sounds", "sound.volume": "Volume",
-    "sound.output": "Output device", "sound.test": "Test sound", "sound.device": "Device",
-    "sound.output_default": "Using the default device (selection is available in Chrome and Edge when several devices are connected).",
-    "sound.mic": "Microphone for voice messages", "sound.mute": "Mute sounds", "sound.unmute": "Unmute sounds",
-    "sound.ringtone": "Message ringtone", "sound.tone.chime": "Chime", "sound.tone.bubble": "Bubble",
-    "sound.tone.bell": "Bell", "sound.tone.ping": "Ping", "sound.tone.harp": "Harp",
-    "sound.mic_off": "Microphone is off. Turn it on in Sound & Audio settings.", "sound.open_settings": "Settings",
-    "chat.dist_away": "{d} away", "chat.dist_enable": "Enable location to see distance",
-    "unit.km": "km", "unit.m": "m",
-    "settings.section.call_privacy": "Video Call Privacy",
-    "callp.hide_video": "Disable my video for everyone",
-    "callp.who": "Who can video call me",
-    "callp.who.matches": "Only Matches & Likes",
-    "callp.who.matches.hint": "Mutual matches and people you liked",
-    "callp.who.everyone": "Everyone",
-    "callp.who.everyone.hint": "Any user in the app",
-    "callp.who.one": "Only one specific person",
-    "callp.who.one.hint": "Only the selected profile can call you",
-    "callp.who.nobody": "Nobody",
-    "callp.who.nobody.hint": "All video calls are restricted",
-    "callp.pick_person": "Choose a person…", "callp.pick_hint": "Choose a person to save this option",
-    "call.start": "Video call",
-    "call.calling": "Calling…",
-    "call.connecting": "Connecting…",
-    "call.reconnecting": "Reconnecting…",
-    "call.incoming": "Incoming video call",
-    "call.accept": "Accept",
-    "call.decline": "Decline",
-    "call.cancel": "Cancel",
-    "call.permission_text": "A video call needs access to your camera and microphone. Your browser will ask for permission.",
-    "call.permission_mic": "Your video is hidden in settings — this will be a voice-only call. Your browser will ask for the microphone.",
-    "call.permission_on_accept": "After you answer, your browser will ask for camera and microphone access",
-    "call.permission_denied": "No access to camera or microphone. Allow it in your browser settings.",
-    "call.allow_and_call": "Allow & call",
-    "call.cost_note": "2 coins per started minute — charged only after the call is answered",
-    "call.cost_per_min": "2 coins/min",
-    "call.not_available": "User not available for video call",
-    "call.busy": "User is on another call",
-    "call.already_in_call": "You are already in a call",
-    "call.failed": "Something went wrong",
-    "call.insufficient_title": "Not enough coins",
-    "call.insufficient": "Insufficient coins. Please recharge to continue video calling.",
-    "call.ended_coins": "Call ended: Insufficient coins",
-    "call.buy_coins": "Buy Coins",
-    "call.declined": "Call declined",
-    "call.no_answer": "No answer",
-    "call.missed": "Missed video call",
-    "call.ended": "Call ended · {time}",
-    "call.ended_network": "Call ended: connection lost",
-    "call.camera_off": "Camera off",
-    "call.mute": "Mute",
-    "call.unmute": "Unmute",
-    "call.camera_off_btn": "Turn camera off",
-    "call.camera_on": "Turn camera on",
-    "call.switch_camera": "Switch camera",
-    "call.switch_failed": "Couldn't switch camera",
-    "call.video_hidden_setting": "Your video is disabled in privacy settings",
-    "call.end": "End call",
-    "call.fullscreen": "Full screen",
-    "call.minimize": "Minimize",
-    "call.pip": "Floating window",
-    "call.expand": "Expand",
-    "call.zoom_in": "Zoom in",
-    "call.zoom_out": "Zoom out",
-    "call.crop": "Crop",
-    "call.report": "Report",
-    "call.report_title": "Report user",
-    "call.report_sent": "Report sent",
-    "call.reason.inappropriate": "Inappropriate behaviour",
-    "call.reason.harassment": "Harassment or abuse",
-    "call.reason.fake": "Fake profile",
-    "call.reason.other": "Other",
-    "gate.title": "Complete your profile",
-    "gate.message": "Please complete your profile (photo and About me details) before you can like or message other users.",
-    "gate.missing": "Missing:", "gate.button": "Complete profile", "gate.required": "Required",
-    "gate.banner": "Fill in the highlighted fields to like and message other users.",
-    "gate.done": "Profile complete — you can now like and message!",
-    "gate.field.photos": "Profile photo", "gate.field.goal": "Goal", "gate.field.relationship": "Relationship",
-    "gate.field.kids": "Children", "gate.field.smoking": "Smoking", "gate.field.alcohol": "Alcohol",
-})
-
-
-def _apply_overrides(lang: str, strings: dict) -> dict:
-    return {**strings, **I18N_EN_OVERRIDES} if (lang or "").lower().startswith("en") else strings
+from i18n_base_en import I18N_BASE_EN  # primary language
 
 from typing import List, Literal
 import asyncio, hashlib, json as _json
@@ -236,25 +116,24 @@ async def i18n_translate_batch(body: I18nBatchBody):
     return {"translations": result}
 @api.get("/i18n/base")
 async def i18n_base():
-    """Return the canonical Russian dictionary. Front-end uses this as source."""
-    return {"lang": "ru", "strings": I18N_BASE_RU, "version": I18N_VERSION}
+    """Return the canonical English dictionary (primary language)."""
+    return {"lang": "en", "strings": I18N_BASE_EN, "version": I18N_VERSION}
 
 @api.get("/i18n/{lang}")
 async def i18n_lang(lang: str):
-    """Return the UI dictionary translated to `lang`. Cached in Mongo.
-    First call for a new language triggers a single bulk LLM translation."""
+    """English is the primary dictionary; Russian is hand-written; other languages are translated from English and cached."""
     lang = lang.lower().strip()
+    if lang.startswith("en"):
+        return {"lang": "en", "strings": I18N_BASE_EN, "cached": True, "version": I18N_VERSION}
     if lang == "ru":
-        return {"lang": "ru", "strings": I18N_BASE_RU, "cached": True, "version": I18N_VERSION}
+        return {"lang": "ru", "strings": {**I18N_BASE_EN, **I18N_BASE_RU}, "cached": True, "version": I18N_VERSION}
     cached = await db.i18n_cache.find_one({"lang": lang}, {"_id": 0})
-    # Invalidate whenever the base dictionary version changes
     if cached and cached.get('version') == I18N_VERSION:
-        return {"lang": lang, "strings": _apply_overrides(lang, cached['strings']), "cached": True, "version": I18N_VERSION}
-    # Translate through the shared chunked engine (parallel, cached per string)
+        return {"lang": lang, "strings": cached['strings'], "cached": True, "version": I18N_VERSION}
     try:
-        values = list(dict.fromkeys(I18N_BASE_RU.values()))
+        values = list(dict.fromkeys(I18N_BASE_EN.values()))
         tr = await translate_texts(db, values, lang)
-        translated = {k: tr.get(v, v) for k, v in I18N_BASE_RU.items()}
+        translated = {k: tr.get(v, v) for k, v in I18N_BASE_EN.items()}
         unchanged = sum(1 for v in values if tr.get(v, v) == v)
         if unchanged > len(values) * 0.3:
             raise RuntimeError(f"{unchanged}/{len(values)} strings untranslated")
@@ -263,8 +142,8 @@ async def i18n_lang(lang: str):
             {"$set": {"lang": lang, "strings": translated, "version": I18N_VERSION, "updated_at": iso(now_utc())}},
             upsert=True,
         )
-        return {"lang": lang, "strings": _apply_overrides(lang, translated), "cached": False, "version": I18N_VERSION}
+        return {"lang": lang, "strings": translated, "cached": False, "version": I18N_VERSION}
     except Exception as e:
         logger.exception("i18n translate failed")
-        # Fail-open: return Russian so UI is at least legible
-        return {"lang": "ru", "strings": I18N_BASE_RU, "cached": False, "error": str(e), "version": I18N_VERSION}
+        # Fail-open: return English so the UI stays legible
+        return {"lang": "en", "strings": I18N_BASE_EN, "cached": False, "error": str(e), "version": I18N_VERSION}

@@ -974,7 +974,7 @@ class I18nBatchBody(BaseModel):
     strings: list[str]
 
 # ────────────────────────────── App-wide i18n ──────────────────────────────
-# Canonical Russian UI dictionary. Extend as new strings are added.
+# Russian UI dictionary (secondary language). English, the primary language, lives in i18n_base_en.py — add every new key to BOTH.
 I18N_BASE_RU = {
     # nav
     "nav.home": "Главная", "nav.search": "Поиск", "nav.likes": "Лайки",
@@ -1286,7 +1286,8 @@ I18N_BASE_RU = {
     "gate.field.kids": "Дети", "gate.field.smoking": "Курение", "gate.field.alcohol": "Алкоголь",
 }
 
-I18N_VERSION = hashlib.sha256(_json.dumps(I18N_BASE_RU, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+from i18n_base_en import I18N_BASE_EN  # noqa: E402
+I18N_VERSION = hashlib.sha256(_json.dumps([I18N_BASE_EN, I18N_BASE_RU], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
 # ────────────────────────────── Router Registration ──────────────────────────────
@@ -1380,6 +1381,10 @@ async def on_start():
     await db.calls.create_index([("status", 1), ("caller_id", 1)])
     await db.calls.create_index([("status", 1), ("callee_id", 1)])
     await _calls_router.close_stale_calls()
+    try:
+        await demo.migrate_demo_to_english()
+    except Exception as e:
+        logger.warning(f"demo migration skipped: {e}")
     await db.i18n_dynamic.create_index([("lang", 1), ("key", 1)], unique=True)
     await db.push_tokens.create_index("token", unique=True)
     await db.push_tokens.create_index([("user_id", 1), ("last_seen", -1)])

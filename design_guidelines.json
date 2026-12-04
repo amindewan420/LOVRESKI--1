@@ -60,7 +60,7 @@
     "micro_interactions": "Framer motion scale-up on 'Like', left/right swipe gestures with rotation and opacity mapping.",
     "page_transitions": "Slide-in from right for deep links (Chats, Settings).",
     "buttons": "Hover scale 1.02, active scale 0.95. transition-transform duration-200.",
-    "toast": "Use Sonner for all notifications (e.g., 'Подарок отправлен!', 'Новая симпатия!')."
+    "toast": "Use Sonner for all notifications (e.g., 'Gift sent!', 'New like!')."
   },
   "components": {
     "swipe_card": "Tinder-like card structure with absolute positioning, framer-motion drag controls. Linear gradient overlay bottom-to-top bg-gradient-to-t from-black/80 to-transparent for text readability.",
@@ -119,7 +119,7 @@
     "Use Lucide-React for all icons.",
     "Implement Sonner for toast notifications (e.g., matching or sending gifts).",
     "Use Shadcn UI for standard components like Admin Table, Settings toggles, and Inputs, but build custom swipe cards.",
-    "All text must be in Russian as per requirements (e.g., 'Главная', 'Поиск', 'Лайки', 'Чаты', 'Профиль').",
+    "All UI text is English by default (primary language) and translated via the i18n system (e.g., 'Home', 'Search', 'Likes', 'Chats', 'Profile').",
     "Apply `data-testid` to all crucial elements like auth buttons, like/pass swipe buttons, bottom nav tabs, etc.",
     "DO NOT use a fully transparent background on overlays, navbars, or headers. Use backdrop-blur and a semi-transparent surface."
   ],
