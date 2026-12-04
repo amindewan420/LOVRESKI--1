@@ -140,9 +140,20 @@ async def update_location(body: dict, user: dict = Depends(get_current_user)):
     """Called on app open to refresh user coordinates."""
     lat = body.get('lat'); lng = body.get('lng'); city = body.get('city')
     if lat is not None and lng is not None:
-        await db.users.update_one({"user_id": user['user_id']}, {"$set": {"lat": float(lat), "lng": float(lng), "city": city, "last_active": iso(now_utc())}})
+        now = iso(now_utc())
+        fields = {"lat": float(lat), "lng": float(lng), "location_enabled": True, "location_updated_at": now, "last_active": now}
+        if city:
+            fields["city"] = city
+        await db.users.update_one({"user_id": user['user_id']}, {"$set": fields})
     elif city:
         await db.users.update_one({"user_id": user['user_id']}, {"$set": {"city": city, "last_active": iso(now_utc())}})
+    return {"ok": True}
+
+
+@api.post("/profile/location/off")
+async def location_off(user: dict = Depends(get_current_user)):
+    """Device denied/disabled location: stop showing this user's distance to others."""
+    await db.users.update_one({"user_id": user['user_id']}, {"$set": {"location_enabled": False}})
     return {"ok": True}
 
 

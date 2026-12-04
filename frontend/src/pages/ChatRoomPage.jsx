@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
+import { useLiveDistance, formatDistance } from "@/hooks/useLiveDistance";
 import { useCall } from "@/context/CallContext";
 import { CALL_DOCK_VH } from "@/components/lovreski/call/CallWindow";
 import { useSoundPrefs } from "@/components/lovreski/SoundManager";
@@ -103,6 +104,7 @@ export default function ChatRoomPage() {
   const { t, lang, setLang } = useI18n();
   const ptx = useContentTx();
   const [soundPrefs, updateSound] = useSoundPrefs();
+  const dist = useLiveDistance(id);
   const { call: activeCall, layout: callLayout, requestCall } = useCall();
   useEffect(() => { if (activeCall?.coins != null) refreshStatus(); }, [activeCall?.coins]); // eslint-disable-line react-hooks/exhaustive-deps
   const langMeta = getLangMeta(lang);
@@ -440,8 +442,15 @@ export default function ChatRoomPage() {
               </div>
               <div className="flex-1 min-w-0" onClick={() => nav(`/profile/${other.user_id}`)}>
                 <p className="font-semibold text-slate-900 truncate no-translate">{ptx(other.name, "name")}, {other.age}</p>
-                <p className="text-[11px] text-emerald-600">
-                  {typingPeer ? t("chat.typing") : (other.online ? t("chat.online") : t("chat.recent"))}
+                <p data-testid="chat-header-status" className={`text-[11px] leading-tight flex flex-wrap items-center gap-x-1 ${other.online || typingPeer ? "text-emerald-600" : "text-slate-500"}`}>
+                  {other.online && !typingPeer && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />}
+                  <span data-testid="chat-header-presence">{typingPeer ? t("chat.typing") : (other.online ? t("chat.online") : t("chat.recent"))}</span>
+                  {dist.reason === "ok" && dist.km != null && (
+                    <span data-testid="chat-header-distance" className="text-slate-500 whitespace-nowrap">· {t("chat.dist_away").replace("{d}", formatDistance(dist.km, t))}</span>
+                  )}
+                  {dist.reason === "self_off" && (
+                    <span data-testid="chat-header-distance-off" className="text-slate-400 whitespace-nowrap truncate max-w-full">· {t("chat.dist_enable")}</span>
+                  )}
                 </p>
               </div>
               <button data-testid="chat-video-call-btn" onClick={() => requestCall({ user_id: other.user_id, name: other.name, photo: other.photos?.[0] })}

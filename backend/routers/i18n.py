@@ -47,6 +47,8 @@ I18N_EN_OVERRIDES.update({
     "sound.ringtone": "Message ringtone", "sound.tone.chime": "Chime", "sound.tone.bubble": "Bubble",
     "sound.tone.bell": "Bell", "sound.tone.ping": "Ping", "sound.tone.harp": "Harp",
     "sound.mic_off": "Microphone is off. Turn it on in Sound & Audio settings.", "sound.open_settings": "Settings",
+    "chat.dist_away": "{d} away", "chat.dist_enable": "Enable location to see distance",
+    "unit.km": "km", "unit.m": "m",
     "settings.section.call_privacy": "Video Call Privacy",
     "callp.hide_video": "Disable my video for everyone",
     "callp.who": "Who can video call me",

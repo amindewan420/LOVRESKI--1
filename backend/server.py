@@ -1209,6 +1209,9 @@ I18N_BASE_RU = {
     "sound.ringtone": "Мелодия сообщений", "sound.tone.chime": "Звон", "sound.tone.bubble": "Пузырь",
     "sound.tone.bell": "Колокол", "sound.tone.ping": "Пинг", "sound.tone.harp": "Арфа",
     "sound.mic_off": "Микрофон выключен. Включите его в настройках «Звук и аудио».", "sound.open_settings": "Настройки",
+    # live distance in chat header
+    "chat.dist_away": "{d} от вас", "chat.dist_enable": "Включите геолокацию",
+    "unit.km": "км", "unit.m": "м",
     # video calls
     "settings.section.call_privacy": "Приватность видеозвонков",
     "callp.hide_video": "Отключить моё видео для всех",

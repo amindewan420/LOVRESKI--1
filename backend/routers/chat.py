@@ -9,7 +9,7 @@ from server import (
     get_current_user, user_public,
     chat_id, _decorate_msg, expire_location, _do_send_message, _compress_image_data_url,
     gridfs_put, gridfs_url, store_data_url_in_gridfs, sign_file_url, storage_put,
-    MessageBody, GIFT_CATALOG, MSG_COST, FREE_MSGS,
+    MessageBody, GIFT_CATALOG, MSG_COST, FREE_MSGS, haversine_km,
 )
 
 @api.get("/chats")
@@ -230,6 +230,30 @@ async def upload_chat_media(body: ChatMediaBody, user: dict = Depends(get_curren
     else:
         media_url = await store_data_url_in_gridfs(body.data_url, user['user_id'], f"chat_{body.kind}")
     return {"media_url": media_url, "kind": body.kind, "size_bytes": approx_bytes, "file_name": body.file_name}
+
+LOCATION_FRESH_S = 600  # hide distance when the other side's position is older than 10 minutes
+
+
+def _location_live(u: dict) -> bool:
+    if u.get('lat') is None or u.get('lng') is None or u.get('location_enabled') is False:
+        return False
+    ts = _parse_dt(u.get('location_updated_at'))
+    return bool(ts) and (now_utc() - ts).total_seconds() <= LOCATION_FRESH_S
+
+
+@api.get("/chat/distance/{other_id}")
+async def chat_distance(other_id: str, user: dict = Depends(get_current_user)):
+    """Lightweight distance check for the chat header (same haversine + 1-decimal rounding as Discover/Likes)."""
+    proj = {"_id": 0, "lat": 1, "lng": 1, "location_enabled": 1, "location_updated_at": 1}
+    other = await db.users.find_one({"user_id": other_id}, proj)
+    if not other:
+        raise HTTPException(status_code=404, detail="User not found")
+    if user.get('lat') is None or user.get('location_enabled') is False:
+        return {"distance_km": None, "reason": "self_off"}
+    if not _location_live(other):
+        return {"distance_km": None, "reason": "other_off"}
+    return {"distance_km": round(haversine_km(user['lat'], user['lng'], other['lat'], other['lng']), 3), "reason": "ok"}
+
 
 @api.get("/chat/status/{other_id}")
 async def chat_status(other_id: str, user: dict = Depends(get_current_user)):
