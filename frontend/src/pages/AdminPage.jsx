@@ -660,7 +660,7 @@ export default function AdminPage() {
                   onClick={revealSbp}
                   className="text-xs px-3 py-1.5 rounded-full bg-background border border-border hover:bg-muted"
                 >
-                  {sbpRevealed ? "Hide" : "👁 👁 Show"}
+                  {sbpRevealed ? "Hide" : "👁 Show"}
                 </button>
               </div>
 
