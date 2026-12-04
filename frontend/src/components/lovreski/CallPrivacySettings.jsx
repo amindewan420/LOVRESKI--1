@@ -1,0 +1,62 @@
+// Settings → Video Call Privacy: hide my video globally + who may video call me.
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { VideoOff } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { api } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import { useCall } from "@/context/CallContext";
+
+const WHO = ["matches", "everyone", "one", "nobody"];
+
+export const CallPrivacySettings = () => {
+  const { t } = useI18n();
+  const { refreshPrivacy } = useCall();
+  const [p, setP] = useState(null);
+  const [people, setPeople] = useState([]);
+
+  useEffect(() => {
+    api.get("/calls/privacy").then(({ data }) => setP(data)).catch(() => {});
+    api.get("/chats").then(({ data }) => setPeople((data || []).map((c) => c.user).filter(Boolean))).catch(() => {});
+  }, []);
+
+  const save = async (patch) => {
+    try {
+      const { data } = await api.patch("/calls/privacy", patch);
+      setP(data); refreshPrivacy();
+    } catch (e) { toast.error(e.response?.data?.detail || t("call.failed")); }
+  };
+  if (!p) return null;
+
+  return (
+    <div data-testid="call-privacy-settings">
+      <div className="flex justify-between items-center gap-3 px-4 py-3 text-sm">
+        <span className="flex items-center gap-2"><VideoOff className="w-4 h-4" /> {t("callp.hide_video")}</span>
+        <Switch data-testid="call-hide-video-toggle" checked={p.hide_video} onCheckedChange={(v) => save({ hide_video: v })} />
+      </div>
+      <div className="px-4 py-3 text-sm">
+        <p className="font-semibold mb-2">{t("callp.who")}</p>
+        <div className="space-y-1.5">
+          {WHO.map((w) => (
+            <label key={w} className="flex items-start gap-2 cursor-pointer py-1">
+              <input type="radio" name="call-who" data-testid={`call-who-${w}`} className="mt-1 accent-primary" checked={p.who === w}
+                onChange={() => (w === "one" && !p.allowed_user_id ? setP({ ...p, who: "one" }) : save({ who: w }))} />
+              <span>
+                <span className="block">{t(`callp.who.${w}`)}</span>
+                <span className="block text-xs text-muted-foreground">{t(`callp.who.${w}.hint`)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {p.who === "one" && (
+          <select data-testid="call-allowed-person" value={p.allowed_user_id || ""}
+            onChange={(e) => e.target.value && save({ who: "one", allowed_user_id: e.target.value })}
+            className="mt-2 w-full rounded-xl bg-muted px-3 py-2 text-sm outline-none no-translate">
+            <option value="">{t("callp.pick_person")}</option>
+            {people.map((u) => <option key={u.user_id} value={u.user_id}>{u.name}</option>)}
+          </select>
+        )}
+      </div>
+    </div>
+  );
+};

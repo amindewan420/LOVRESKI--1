@@ -9,6 +9,7 @@ import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContai
 import { Undo2, Send, Shield, Users, Crown, Clock, TrendingUp, Check, X, Flag, LogOut, Search as SearchIcon, MinusCircle, AlertTriangle, Ban, UserX, FileText, Trash2, Plus, Pencil, Database } from "lucide-react";
 import { toast } from "sonner";
 import { PushConfigTab } from "@/components/admin/PushConfigTab";
+import { CallsTab } from "@/components/admin/CallsTab";
 
 // Format bytes for human readability
 const fmtBytes = (b) => {
@@ -634,6 +635,7 @@ export default function AdminPage() {
 
         {tab === "refunds" && <RefundsTab key={refundsKey} />}
         {tab === "push" && <PushConfigTab />}
+        {tab === "calls" && <CallsTab />}
         <DirectPushSheet target={pushTarget} onClose={() => setPushTarget(null)} />
 
         {tab === "settings" && (

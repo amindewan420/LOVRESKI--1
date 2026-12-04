@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
+import { useCall } from "@/context/CallContext";
+import { CALL_DOCK_VH } from "@/components/lovreski/call/CallWindow";
 import { useSoundPrefs } from "@/components/lovreski/SoundManager";
 import { playSound } from "@/lib/sound";
 import { Volume2, VolumeX } from "lucide-react";
@@ -101,6 +103,7 @@ export default function ChatRoomPage() {
   const { t, lang, setLang } = useI18n();
   const ptx = useContentTx();
   const [soundPrefs, updateSound] = useSoundPrefs();
+  const { call: activeCall, layout: callLayout, requestCall } = useCall();
   const langMeta = getLangMeta(lang);
 
   const [other, setOther] = useState(null);
@@ -418,6 +421,9 @@ export default function ChatRoomPage() {
   return (
     <div className="min-h-screen bg-white flex justify-center">
       <div className="w-full max-w-md bg-white flex flex-col relative" style={{ height: "100dvh" }}>
+        {activeCall?.peer?.user_id === other?.user_id && callLayout === "docked" && activeCall.status !== "incoming" && (
+          <div data-testid="call-dock-spacer" className="flex-shrink-0" style={{ height: `${CALL_DOCK_VH}dvh` }} />
+        )}
         {/* Header */}
         <header className="sticky top-0 z-30 flex items-center gap-3 px-3 py-2.5 bg-white border-b border-slate-200">
           {selectMode && <SelectionBar count={selected.size} t={t} onCancel={exitSelect}
@@ -437,6 +443,11 @@ export default function ChatRoomPage() {
                   {typingPeer ? t("chat.typing") : (other.online ? t("chat.online") : t("chat.recent"))}
                 </p>
               </div>
+              <button data-testid="chat-video-call-btn" onClick={() => requestCall({ user_id: other.user_id, name: other.name, photo: other.photos?.[0] })}
+                disabled={!!activeCall} aria-label={t("call.start")} title={t("call.start")}
+                className="p-2 rounded-full text-primary hover:bg-slate-100 disabled:opacity-40">
+                <Video className="w-5 h-5" />
+              </button>
               <button data-testid="chat-mute-btn" onClick={() => updateSound({ soundEnabled: !soundPrefs.soundEnabled })}
                 aria-label={t(soundPrefs.soundEnabled ? "sound.mute" : "sound.unmute")} title={t(soundPrefs.soundEnabled ? "sound.mute" : "sound.unmute")}
                 className="p-2 rounded-full text-slate-600 hover:bg-slate-100">

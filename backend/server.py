@@ -794,6 +794,7 @@ async def _do_send_message(sender: dict, other_id: str, body: MessageBody) -> di
         "file_name": body.file_name,
         "gift_key": body.gift_key,
         "reply_to": body.reply_to,
+        "call_id": await _calls_router.active_call_id_between(sender['user_id'], other_id),
         **({"location": {"lat": body.lat, "lng": body.lng, "place": body.place or "", "live": bool(body.live),
                          "token": uuid.uuid4().hex, "updated_at": iso(now_utc())},
             "location_expires_at": iso(now_utc() + timedelta(minutes=LOCATION_TTL_MINUTES))} if body.kind == 'location' else {}),
@@ -1208,6 +1209,70 @@ I18N_BASE_RU = {
     "sound.ringtone": "Мелодия сообщений", "sound.tone.chime": "Звон", "sound.tone.bubble": "Пузырь",
     "sound.tone.bell": "Колокол", "sound.tone.ping": "Пинг", "sound.tone.harp": "Арфа",
     "sound.mic_off": "Микрофон выключен. Включите его в настройках «Звук и аудио».", "sound.open_settings": "Настройки",
+    # video calls
+    "settings.section.call_privacy": "Приватность видеозвонков",
+    "callp.hide_video": "Отключить моё видео для всех",
+    "callp.who": "Кто может звонить мне по видео",
+    "callp.who.matches": "Только совпадения и лайки",
+    "callp.who.matches.hint": "Взаимные совпадения и те, кого вы лайкнули",
+    "callp.who.everyone": "Все",
+    "callp.who.everyone.hint": "Любой пользователь приложения",
+    "callp.who.one": "Только один человек",
+    "callp.who.one.hint": "Звонить сможет только выбранный профиль",
+    "callp.who.nobody": "Никто",
+    "callp.who.nobody.hint": "Все видеозвонки ограничены",
+    "callp.pick_person": "Выберите человека…",
+    "call.start": "Видеозвонок",
+    "call.calling": "Вызов…",
+    "call.connecting": "Подключение…",
+    "call.reconnecting": "Переподключение…",
+    "call.incoming": "Входящий видеозвонок",
+    "call.accept": "Принять",
+    "call.decline": "Отклонить",
+    "call.cancel": "Отмена",
+    "call.permission_text": "Для видеозвонка нужен доступ к камере и микрофону. Браузер попросит разрешение.",
+    "call.permission_mic": "Ваше видео скрыто в настройках — звонок будет только голосовым. Браузер попросит доступ к микрофону.",
+    "call.permission_on_accept": "После ответа браузер попросит доступ к камере и микрофону",
+    "call.permission_denied": "Нет доступа к камере или микрофону. Разрешите доступ в настройках браузера.",
+    "call.allow_and_call": "Разрешить и позвонить",
+    "call.cost_note": "2 монеты за каждую начатую минуту — списываются только после ответа",
+    "call.cost_per_min": "2 монеты/мин",
+    "call.not_available": "Пользователь недоступен для видеозвонка",
+    "call.busy": "Пользователь сейчас разговаривает",
+    "call.already_in_call": "Вы уже в звонке",
+    "call.failed": "Не удалось выполнить действие",
+    "call.insufficient_title": "Недостаточно монет",
+    "call.insufficient": "Недостаточно монет. Пополните баланс, чтобы продолжить видеозвонки.",
+    "call.ended_coins": "Звонок завершён: недостаточно монет",
+    "call.buy_coins": "Купить монеты",
+    "call.declined": "Звонок отклонён",
+    "call.no_answer": "Нет ответа",
+    "call.missed": "Пропущенный видеозвонок",
+    "call.ended": "Звонок завершён · {time}",
+    "call.ended_network": "Звонок завершён: соединение потеряно",
+    "call.camera_off": "Камера выключена",
+    "call.mute": "Выключить микрофон",
+    "call.unmute": "Включить микрофон",
+    "call.camera_off_btn": "Выключить камеру",
+    "call.camera_on": "Включить камеру",
+    "call.switch_camera": "Сменить камеру",
+    "call.switch_failed": "Не удалось сменить камеру",
+    "call.video_hidden_setting": "Видео отключено в настройках приватности",
+    "call.end": "Завершить",
+    "call.fullscreen": "Во весь экран",
+    "call.minimize": "Свернуть",
+    "call.pip": "Плавающее окно",
+    "call.expand": "Развернуть",
+    "call.zoom_in": "Приблизить",
+    "call.zoom_out": "Отдалить",
+    "call.crop": "Кадрирование",
+    "call.report": "Пожаловаться",
+    "call.report_title": "Пожаловаться на пользователя",
+    "call.report_sent": "Жалоба отправлена",
+    "call.reason.inappropriate": "Неприемлемое поведение",
+    "call.reason.harassment": "Оскорбления или домогательства",
+    "call.reason.fake": "Фейковый профиль",
+    "call.reason.other": "Другое",
     # profile completion gate
     "gate.title": "Заполните профиль",
     "gate.message": "Пожалуйста, заполните профиль (фото и данные «О себе»), прежде чем ставить лайки или писать другим пользователям.",
@@ -1225,7 +1290,8 @@ I18N_VERSION = hashlib.sha256(_json.dumps(I18N_BASE_RU, sort_keys=True, ensure_a
 # Importing routers triggers their @api.X decorators to register routes on the shared api instance.
 from routers import admin_auth  # noqa: E402,F401
 from routers import auth, profile, discover, chat, files, notifications, reports, admin, i18n, demo, misc, cron  # noqa: E402,F401
-from routers import coins as _coins_router  # noqa: E402,F401 — aliased to avoid F811 with `coins` local in _do_send_message
+from routers import coins as _coins_router  # noqa: E402,F401
+from routers import calls as _calls_router  # noqa: E402,F401 — aliased to avoid F811 with `coins` local in _do_send_message
 
 app.include_router(api)
 
@@ -1270,6 +1336,8 @@ async def ws_endpoint(websocket: WebSocket, token: Optional[str] = None):
                 await db.users.update_one({"user_id": user_id}, {"$set": {"last_active": iso(now_utc())}})
             elif data.get('type') == 'typing' and data.get('to'):
                 await ws_manager.send_to(data['to'], {"type": "typing", "from": user_id})
+            elif data.get('type') == 'call_signal':
+                await _calls_router.relay_signal(user_id, data)
             elif data.get('type') == 'read' and data.get('chat_with'):
                 cid = chat_id(user_id, data['chat_with'])
                 await db.messages.update_many({"chat_id": cid, "to_user": user_id}, {"$set": {"read": True}})
@@ -1305,6 +1373,10 @@ async def on_start():
     await db.messages.create_index("chat_id")
     await db.messages.create_index([("chat_id", 1), ("created_at", 1)])
     await db.i18n_cache.create_index("lang", unique=True)
+    await db.calls.create_index("call_id", unique=True)
+    await db.calls.create_index([("status", 1), ("caller_id", 1)])
+    await db.calls.create_index([("status", 1), ("callee_id", 1)])
+    await _calls_router.close_stale_calls()
     await db.i18n_dynamic.create_index([("lang", 1), ("key", 1)], unique=True)
     await db.push_tokens.create_index("token", unique=True)
     await db.push_tokens.create_index([("user_id", 1), ("last_seen", -1)])

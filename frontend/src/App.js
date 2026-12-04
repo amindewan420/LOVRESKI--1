@@ -6,6 +6,8 @@ import { I18nProvider } from "@/lib/i18n";
 import { Toaster } from "sonner";
 import { ProfileGate } from "@/lib/profileGate";
 import { SoundManager } from "@/components/lovreski/SoundManager";
+import { CallProvider } from "@/context/CallContext";
+import { CallLayer } from "@/components/lovreski/call/CallLayer";
 import Landing from "@/pages/Landing";
 import AuthCallback from "@/pages/AuthCallback";
 import HomePage from "@/pages/HomePage";
@@ -74,11 +76,14 @@ function App() {
       <AuthProvider>
         <I18nProvider>
           <BrowserRouter>
-            <AppRouter />
-            <AdminNotifier />
-            <PushManager />
-            <ProfileGate />
-            <SoundManager />
+            <CallProvider>
+              <AppRouter />
+              <AdminNotifier />
+              <PushManager />
+              <ProfileGate />
+              <SoundManager />
+              <CallLayer />
+            </CallProvider>
             <Toaster position="top-center" richColors />
           </BrowserRouter>
         </I18nProvider>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard, ReceiptText, Undo2, Flag, MoreHorizontal, CreditCard, Users, FileText, BellRing, Settings, X,
+  Video,
 } from "lucide-react";
 
 export const ADMIN_TABS = [
@@ -13,6 +14,7 @@ export const ADMIN_TABS = [
   { k: "users", l: "Пользователи", icon: Users },
   { k: "legal", l: "Правовые", icon: FileText },
   { k: "push", l: "Push", icon: BellRing },
+  { k: "calls", l: "Video Calls", icon: Video },
   { k: "settings", l: "Настройки", icon: Settings },
 ];
 

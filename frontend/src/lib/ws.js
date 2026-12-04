@@ -13,7 +13,7 @@ function wsUrl() {
   return `${base}/api/ws?token=${encodeURIComponent(token || "")}`;
 }
 
-export function createChatSocket({ onMessage, onTyping, onRead, onDeleted, onLocation, onOpen, onClose }) {
+export function createChatSocket({ onMessage, onTyping, onRead, onDeleted, onLocation, onEvent, onOpen, onClose }) {
   let ws = null;
   let closedByUser = false;
   let retryDelay = 1000;
@@ -41,6 +41,7 @@ export function createChatSocket({ onMessage, onTyping, onRead, onDeleted, onLoc
         else if (data.type === "read") onRead?.(data.from);
         else if (data.type === "message_deleted") onDeleted?.(data.data);
         else if (data.type === "location_update") onLocation?.(data.data);
+        else onEvent?.(data);
       } catch { /* noop */ }
     };
     ws.onclose = () => {
