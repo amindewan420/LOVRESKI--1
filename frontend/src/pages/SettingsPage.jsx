@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useContentTx } from "@/lib/contentTranslate";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { MobileShell } from "@/components/lovreski/Shell";
@@ -20,6 +21,8 @@ export default function SettingsPage() {
   const { user, refresh, logout } = useAuth();
   const nav = useNavigate();
   const { t, tEn, lang, setLang } = useI18n();
+  const ctx = useContentTx();
+  const [nameFocused, setNameFocused] = useState(false);
   const langMeta = getLangMeta(lang);
   const [section, setSection] = useState(null);
   const { docs: legalDocs, error: legalError } = useLegalDocs();
@@ -75,7 +78,7 @@ export default function SettingsPage() {
 
       <div className="p-4 space-y-6">
         <Section title={t("settings.section.personal")} icon={User}>
-          <Row label={t("settings.name")}><input value={form.name || ""} onChange={(e) => setForm({ ...form, name: e.target.value })} onBlur={() => save({ name: form.name })} className="bg-transparent text-right outline-none" /></Row>
+          <Row label={t("settings.name")}><input data-testid="settings-name-input" value={nameFocused ? form.name || "" : ctx(form.name || "", "name")} onFocus={() => setNameFocused(true)} onChange={(e) => setForm({ ...form, name: e.target.value })} onBlur={() => { setNameFocused(false); save({ name: form.name }); }} className="bg-transparent text-right outline-none no-translate" /></Row>
           <Row label={t("settings.gender")}>
             <select value={form.gender || "female"} onChange={(e) => { setForm({ ...form, gender: e.target.value }); save({ gender: e.target.value }); }} className="bg-transparent text-right outline-none">
               <option value="female">{t("settings.female")}</option><option value="male">{t("settings.male")}</option>

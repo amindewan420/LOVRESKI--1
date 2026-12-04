@@ -209,3 +209,4 @@ Currently on Emergent (React + FastAPI + MongoDB). For amvera.cloud deployment, 
 - Default UI language = en for new visitors; dates en-GB
 - Toasts always English: i18n exposes tEn() (loads /api/i18n/en bundle); toast lines use tEn; CallContext uses tEn
 - Known: Russian UI shows some English labels (previously hardcoded RU) — offer to move them to t() keys
+- 2026-06: Profile section verified 0 Cyrillic in EN; legacy Russian interest values shown via content translation (Tx); Settings name input shows transliterated name when not focused

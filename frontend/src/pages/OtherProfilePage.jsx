@@ -106,7 +106,7 @@ export default function OtherProfilePage() {
             {(p.city || p.distance_km != null) && (
               <p data-testid="public-location" className="text-sm mt-1 flex items-center gap-1">
                 <MapPin className="w-4 h-4" />
-                {p.city}{p.distance_km != null ? ` · ${p.distance_km} km` : ""}
+                {[p.city, p.distance_km != null && `${p.distance_km} km`].filter(Boolean).join(" · ")}
               </p>
             )}
           </div>
@@ -151,7 +151,7 @@ export default function OtherProfilePage() {
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {cat.items.map((i) => (
-                        <span key={i} data-testid={`public-interest-${i.replace(/\s/g, "_")}`} className="px-3 py-1.5 bg-primary text-primary-foreground rounded-full text-xs font-semibold no-translate">{interestLabel(t, i, cat.key === "other" ? undefined : cat.key)}</span>
+                        <span key={i} data-testid={`public-interest-${i.replace(/\s/g, "_")}`} className="px-3 py-1.5 bg-primary text-primary-foreground rounded-full text-xs font-semibold no-translate">{cat.key === "other" ? <Tx text={i} /> : interestLabel(t, i, cat.key)}</span>
                       ))}
                     </div>
                   </div>
