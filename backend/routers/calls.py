@@ -94,8 +94,18 @@ async def _get_ice_servers() -> list:
     if _ice_cache["servers"] and time.time() - _ice_cache["at"] < 3600:
         return _ice_cache["servers"]
     try:
+        domain = domain.strip().removeprefix("https://").removeprefix("http://").split("/")[0]
+        key = key.strip()
         async with httpx.AsyncClient(timeout=8) as client:
             r = await client.get(f"https://{domain}/api/v1/turn/credentials", params={"apiKey": key})
+            if r.status_code == 401:
+                # Account secret key given instead of a credential API key → look one up
+                lst = await client.get(f"https://{domain}/api/v2/turn/credentials", params={"secretKey": key})
+                lst.raise_for_status()
+                creds = lst.json().get("data") or []
+                if not creds:
+                    raise ValueError("no TURN credentials in Metered account")
+                r = await client.get(f"https://{domain}/api/v1/turn/credentials", params={"apiKey": creds[0]["apiKey"]})
         r.raise_for_status()
         servers = r.json()
         if not isinstance(servers, list):

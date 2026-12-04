@@ -1,0 +1,24 @@
+{
+  "summary": "Retest of iteration-52 video call fixes (frontend only, backend not rerun as requested). Two Chromium contexts with fake media, 390x844, client-side navigation. All 7 fixes verified LIVE plus regression smoke: FIX1 the side that didn't hang up gets the translated toast 'Звонок завершён · 0:08 | Пожаловаться' and the caller sees 'Звонок отклонён' on decline. FIX2 caller with hide_video ON (toggled in Settings UI): call connects, caller's remote <video> has 1 video track, readyState 4, playing at 480px wide; callee sees call-remote-placeholder ('Камера выключена'). FIX3 live (~65s, caller has 2 coins): caller gets call-coins-dialog 'Звонок завершён: недостаточно монет', callee gets no dialog, only the toast 'Звонок завершён · 1:00 | Пожаловаться'. FIX4 the chat-coins-header goes from 248 to 246 right after accept, matching call-cost. FIX5 'Только один человек' shows a shadcn Select (button role=combobox) and the red hint; picking Мария saves who=one with allowed_user_id, and the hint goes away. FIX6 in PIP on /settings, call-expand goes back to /chats/<peer> with the docked layout. FIX7 with 1 coin, call-coins-dialog appears right after preflight-start, getUserMedia is called 0 times and no server call is created. Regression: the chat page renders with no active call, and the full flow works (preflight, incoming, accept, timer, in-call chat message delivered, end). No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Settings → Приватность видеозвонков", "issues": ["Minor: after switching from 'one' back to 'matches', allowed_user_id stays on the server, so choosing 'Только один человек' again saves the old person right away without asking. Acceptable, but consider clearing it or showing the saved person."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CallContext: t is now a stable ref-backed callback, so the stale closure is fixed. hangup() on the local side still skips the toast while ringing, which is fine.",
+    "ChatRoomPage refreshes /chat/status only when activeCall.coins changes. That is fine for the caller, but a final refresh when the call ends could help if the end-of-call charge ever differs."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not run (per request)", "frontend": "100% (7/7 fixes + regression smoke)"},
+  "seed_data_creation": "None kept. Test message TEST_incall_msg53 (msg_4be5901436ef) deleted by id. Coins restored: match_a 248, match_b 342. match_a call_privacy unset again (hide_video off, who matches). New call records (3 calls Алекс→Мария: ended, declined, insufficient_coins) and their coin_spends stay in the db as logs.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "For UI call tests launch a second Chromium via page.context.browser.browser_type.launch(args=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']), log in through the API and inject the token with add_init_script localStorage 'lovreski_token'. Navigate with history.pushState + popstate, because a reload ends the call. match_a=user_4a6c98d1eb2b, match_b=user_3e49e86330a7. Set coins via mongo users.coins (DB test_database).",
+  "rca of the issue": "All iteration-52 issues are resolved: t uses a ref (tRef), rtc.js adds a recvonly video transceiver, the call_ended handler checks role, ChatRoomPage refreshes status on call coin changes, the privacy settings use a shadcn Select plus a hint, expand() navigates to the peer's chat, and confirmCall checks coins before getUserMedia."
+}

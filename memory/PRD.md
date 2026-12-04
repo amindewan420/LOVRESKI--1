@@ -201,4 +201,4 @@ Currently on Emergent (React + FastAPI + MongoDB). For amvera.cloud deployment, 
 ## 2026-06 Video calls
 - backend/routers/calls.py: privacy (GET/PATCH /api/calls/privacy), /api/calls/ice-servers (Metered TURN via METERED_DOMAIN+METERED_API_KEY, STUN fallback), start/accept/decline/end/active, billing 2 coins per started minute charged to caller from accept (asyncio loop, ends on insufficient coins or >30s offline), WS call_signal relay, admin /api/admin/calls(+/{id}) logs; messages sent during call tagged call_id
 - frontend: context/CallContext.jsx, lib/rtc.js (perfect negotiation, ICE restart, adaptive scaleResolutionDownBy), components/lovreski/call/* (CallWindow docked/pip/full, drag/resize/zoom-crop, controls, preflight, incoming, coin dialogs, report), Settings CallPrivacySettings, Admin CallsTab
-- Pending: user to add METERED_DOMAIN / METERED_API_KEY for TURN relay
+- Metered TURN live (METERED_DOMAIN + METERED_API_KEY; key may be account Secret Key — code auto-resolves a credential apiKey via /api/v2/turn/credentials)
