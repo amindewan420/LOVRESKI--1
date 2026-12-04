@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCall } from "@/context/CallContext";
+import { Tx } from "@/lib/contentTranslate";
 
 const WHO = ["matches", "everyone", "one", "nobody"];
 
@@ -56,7 +57,7 @@ export const CallPrivacySettings = () => {
                 <SelectValue placeholder={t("callp.pick_person")} />
               </SelectTrigger>
               <SelectContent>
-                {people.map((u) => <SelectItem key={u.user_id} value={u.user_id} data-testid={`call-allowed-${u.user_id}`} className="no-translate">{u.name}</SelectItem>)}
+                {people.map((u) => <SelectItem key={u.user_id} value={u.user_id} data-testid={`call-allowed-${u.user_id}`} className="no-translate"><Tx text={u.name} mode="name" /></SelectItem>)}
               </SelectContent>
             </Select>
             {!p.allowed_user_id && <p data-testid="call-allowed-hint" className="text-xs text-rose-600 mt-1">{t("callp.pick_hint")}</p>}
