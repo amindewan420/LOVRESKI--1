@@ -1,0 +1,35 @@
+{
+  "summary": "Frontend-only retest of the iteration 56 i18n fixes at 390x844. The page-wide DOM translator now handles English source text. RU: Home, Discover, Likes, Purchase history have 0 English strings left. Settings and Premium only keep brand words ('Premium', 'Push', 'AI', 'Lovreski'). Profile still has 4 English placeholders. DE: all 8 pages are German and the bottom nav reads STARTSEITE/SUCHEN/GEFÄLLT MIR/CHATS/PROFIL with no raw NAV.* keys. The Profile Goal sheet is German ('Dein Ziel', 'Langfristige Beziehung'). EN: all 8 pages show no Cyrillic except the intended SBP recipient 'Ал Амин Д.', and 0 translate-batch requests were made. Admin with lovreski_lang=ru: all 10 tabs (5 bottom-nav + 5 More) are English UI and 0 translate-batch requests were made; the only Cyrillic is user data such as names, city and push text. Sign-up with password '12' and with an invalid email (novalidate set) shows the toasts 'Password must be at least 6 characters' and 'Enter a valid email', with no React overlay and no page errors. A second 422 (Settings name over 50 chars, sent on blur) shows the toast 'Error' and the app does not crash. The Profile About 422 cannot be triggered from the UI because of maxLength=500 plus slice; the API does return the 422 array. Chat (match_a, ru): no chat message text was sent to /i18n/translate-batch. Bubbles are translated only by the per-thread chat translator, which has a 'Show original' toggle. The header avatar initial 'М' matches the name 'Мария'. testuser1 language_pref was restored to 'en' and its name is unchanged.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ProfilePage input placeholders", "issue": "In RU and DE the placeholders 'Tell us about yourself...', 'Your profession...', 'Your education...' and 'English, Russian...' stay English. RCA: the textarea and focusProps() inputs have className 'no-translate', which is there to protect user values. inSkipZone() then skips the element's attributes too, so the placeholders are never translated. Fix: use t() keys for these placeholders, or allow placeholder translation when only the element itself is marked no-translate.", "selector": "[data-testid=input-about],[data-testid=input-job],[data-testid=input-education],[data-testid=input-language]", "priority": "MEDIUM"},
+      {"component": "DOM translator (i18n.jsx) in-place text updates", "issue": "Reproduced on /profile in DE. Changing the nodeValue of an already-translated text node to 'Good evening' left it English after 8s, while a freshly inserted node with the same text became 'Guten Abend'. RCA: seenTextNodes keeps every visited node forever. When React reuses a text node and changes its string (for example a button label, a status text or a toggle), the node is never queued again. Fix: in the MutationObserver, handle characterData mutations by calling seenTextNodes.delete(target), or compare against the last value that was applied.", "selector": "lib/i18n.jsx scan()/seenTextNodes", "priority": "MEDIUM"},
+      {"component": "ChatRoomPage date separators", "issue": "In RU the separators show '24 October 2026' and '3 November 2026' in English. RCA: month names are hardcoded in English (the RU_MONTHS constant), and the LLM returned the dates unchanged. db.i18n_dynamic has now cached ru '3 November 2026' → '3 November 2026' permanently. Fix: format with Intl.DateTimeFormat(lang, {day:'numeric', month:'long', year:'numeric'}) and wrap the separator in no-translate.", "selector": "ChatRoomPage day separator", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Settings save error (422)", "issue": "With a name over 50 chars the toast is just 'Error', because SettingsPage save() uses `catch { toast.error('Error') }` and ignores the normalized detail. Also the input keeps the 65-char value that was rejected. It does not crash, but it is not a friendly message.", "affected_selectors": ["[data-testid=settings-name-input]"]}
+    ],
+    "design_issues": [
+      {"screen": "Settings / Sign up", "issues": ["Date of birth uses the browser's native date picker (input type=date) instead of the shadcn calendar"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Translate the ProfilePage placeholders: use t() keys, or let placeholder/title attributes be translated on elements that are no-translate only to protect their value",
+    "i18n.jsx: re-queue text nodes on characterData mutations (seenTextNodes.delete(m.target)) so React in-place text changes get translated",
+    "ChatRoomPage: localize day separators with Intl.DateTimeFormat(lang), and delete the bad cached ru entries in i18n_dynamic for those date strings",
+    "SettingsPage save(): show err.response.data.detail (now a string) instead of a generic 'Error', and revert or clamp the name input (maxLength=50)"
+  ],
+  "critical_code_review_comments": [
+    "i18n.jsx needs(): knownRef holds dictionary values for the current language only. English strings that happen to equal a target-language value (e.g. 'Chats', 'Premium') are skipped, which is fine. The translator also caches whatever the LLM echoes back, so bad or unchanged results are persisted forever in i18n_dynamic, and nothing expires or validates them.",
+    "Other components still call toast.error(err.response?.data?.detail || ...). This is now safe because api.js turns the array into a string, but toasts that bypass the api instance (fetch) are not covered.",
+    "Translator flush failure path: map.set(t, t) keeps failed strings English for the whole session, with no retry."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "90%"},
+  "seed_data_creation": "Sent 1 TEST_ message as match_a (msg_00ce261dd093); it was deleted by message_id. No users were created, because both sign-up attempts were rejected as intended. Temporarily set testuser1 language_pref to ru/de and restored it to 'en'. The settings name 422 did not persist.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "RU and DE DOM translation now works page-wide. Remaining gaps: Profile placeholders (no-translate inputs), reused text nodes not being re-translated, and chat date separators. EN makes 0 translate requests. Admin stays English. 422 normalization works and Landing toasts are friendly. Use the token/localStorage approach: set lovreski_token plus lovreski_lang, and set language_pref via PUT /api/profile because the user's pref overrides localStorage once per session. match_a language_pref is ru."
+}
