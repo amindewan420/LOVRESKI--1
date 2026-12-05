@@ -26,6 +26,11 @@ api.interceptors.request.use((config) => {
 // Server-side profile-completion gate → let <ProfileGate/> redirect + explain
 api.interceptors.response.use(undefined, (error) => {
   const d = error.response?.data?.detail;
+  // FastAPI validation errors arrive as an array — keep the raw list but expose a readable string
+  if (Array.isArray(d)) {
+    error.response.data.errors = d;
+    error.response.data.detail = d.map((x) => x?.msg).filter(Boolean).join("; ").replace(/^Value error, /, "") || "Please check the form fields";
+  }
   if (error.response?.status === 403 && d?.code === "profile_incomplete") {
     error.profileGate = true;
     window.dispatchEvent(new CustomEvent("lovreski:profile-incomplete", { detail: d.missing || [] }));

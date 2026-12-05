@@ -85,7 +85,14 @@ export default function Landing() {
     } catch (err) {
       const status = err.response?.status;
       const detail = err.response?.data?.detail;
-      let msg = detail || "Error";
+      let msg = typeof detail === "string" ? detail : "Error";
+      const errs = err.response?.data?.errors;
+      if (Array.isArray(errs)) {
+        // FastAPI/pydantic 422 → friendly field message
+        const pw = errs.find((d) => d?.loc?.includes("password"));
+        const em = errs.find((d) => d?.loc?.includes("email"));
+        msg = pw ? "Password must be at least 6 characters" : em ? "Enter a valid email" : "Please check the form fields";
+      }
       // Map to specific, user-friendly messages
       if (mode === "register" && status === 409) msg = "Email already exists";
       else if (mode === "login" && status === 401) msg = "Incorrect password";

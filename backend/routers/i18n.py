@@ -1,7 +1,7 @@
 """Translation & app-wide i18n routes."""
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field
-from translation import translate_texts
+from translation import translate_texts, lang_label
 
 from i18n_base_en import I18N_BASE_EN  # primary language
 
@@ -46,7 +46,7 @@ async def i18n_translate_batch(body: I18nBatchBody):
     raw_strings = [s for s in dict.fromkeys(body.strings or []) if s and s.strip()]
     if not raw_strings:
         return {"translations": {}}
-    if lang == "ru":
+    if lang.startswith("en"):
         return {"translations": {s: s for s in raw_strings}}
     # Cap to prevent abuse
     if len(raw_strings) > 200:
@@ -74,15 +74,15 @@ async def i18n_translate_batch(body: I18nBatchBody):
             payload = _json.dumps(missing, ensure_ascii=False)
             chat = LlmChat(
                 api_key=os.environ['EMERGENT_LLM_KEY'],
-                session_id=f"i18n_batch_{lang}",
+                session_id=f"i18n_batch_{lang}_{hashlib.sha256(payload.encode()).hexdigest()[:10]}",
                 system_message=(
-                    "You are a professional UI translator. You will receive a JSON array of Russian UI strings. "
-                    f"Translate every element to the target language code '{lang}'. "
+                    "You are a professional UI translator for a dating app. You will receive a JSON array of UI strings (mostly English, sometimes Russian). "
+                    f"Translate every element into {lang_label(lang)}. If an element is already in that language or is a proper name, return it unchanged. "
                     "Return ONLY a JSON array of the same length in the same order. "
                     "Preserve emojis, punctuation, numbers, and any {placeholders}. "
                     "Never wrap the response in markdown or code fences."
                 ),
-            ).with_model("openai", "gpt-4o-mini")
+            ).with_model("openai", "gpt-4.1-mini")
             raw = await asyncio.wait_for(chat.send_message(UserMessage(text=payload)), timeout=30.0)
             txt = str(raw).strip()
             if txt.startswith("```"):

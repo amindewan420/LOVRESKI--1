@@ -1,0 +1,42 @@
+{
+  "summary": "Tested the switch to English as the primary language at 390x844. Backend: 9/9 pytest checks pass. /api/i18n/en and /api/i18n/base return lang=en with 387 keys, and the only Cyrillic value is premium.recipient_name, as intended. /api/i18n/ru returns lang=ru with 0 keys falling back to English. /api/i18n/de returns German ('Startseite'), and en-US maps to en. Auth validation messages are English. All 16 demo_ users in the DB have English name/city/job/interests/goal. Frontend: a new visitor gets lovreski_lang=en, and Landing/Sign up show no Cyrillic. Wrong password shows the toast 'Incorrect password'. A bad email is caught by the browser's own HTML5 check. Registration goes straight to an English /home. BUG FOUND AND FIXED: a short password ('12') crashed the whole app with the React error overlay ('Objects are not valid as a React child'). The 422 pydantic detail array was passed to toast.error; the fix is in Landing.jsx. testuser1 in English: Home, Discover, Likes, Chats, Profile (edit, preview and the goal/relationship/kids/smoking/alcohol/interests/gender/height sheets), Settings (all 9 sections), Premium ('Ал Амин Д.' only), Purchase history and a demo profile (Anna, Moscow, English bio) show no Cyrillic and no raw keys. Language switch works: en -> ru (nav ГЛАВНАЯ/ПОИСК/...) -> de (STARTSEITE/SUCHEN/GEFÄLLT MIR) -> en, with no raw keys. As match_a: the chats list and chat room are English, the video call button is present, and a TEST_ message was sent and then deleted from the DB. The profile completion gate dialog is fully English. Admin login and all 10 tabs show no Cyrillic. MAIN NEW ISSUE: in German, Russian or any other non-English language, the strings that were hardcoded in components are now English and are NOT translated, because the DOM auto-translator only picks up Cyrillic text. In German the Profile page is almost entirely English.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/i18n/translate-batch", "issue": "The LLM system prompt still says 'You will receive a JSON array of Russian UI strings', and the lang=='ru' branch returns the input unchanged. Now that English is the source, this only works for Cyrillic text."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Landing register submit", "issue": "FIXED BY TESTER: a 422 response with a pydantic array detail (short password) was rendered as a React child, which crashed the app with the runtime error overlay. Now mapped to 'Password must be at least 6 characters' / 'Enter a valid email' / 'Please check the form fields'. About 23 other places use `err.response?.data?.detail || ...` the same way and could crash the same way on a 422.", "selector": "[data-testid=submit-auth]", "priority": "HIGH"},
+      {"component": "ChatRoom header avatar fallback", "issue": "With no photo, the initial uses the raw name (Cyrillic 'М' for Мария) while the name next to it is transliterated ('Maria'). It should use the initial of the displayed (transliterated) name.", "selector": "[data-testid=chat-header-avatar]", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Non-English languages (de, ru, all others)", "issue": "Strings that were hardcoded Russian (and auto-translated by the DOM translator via the Cyrillic regex) are now hardcoded English, so they are never translated. In German, Profile shows 'PROFILE COMPLETE', 'Edit · Preview', 'POPULARITY Low', 'BASIC INFO', 'Goal', 'Relationship', 'Kids', 'Job', 'About'. In Russian, the Profile FieldRow labels are English too. These strings need to move into I18N_BASE_EN keys used with t(), or the DOM translator needs to translate Latin text when lang != en.", "affected_selectors": ["[data-testid=field-goal]", "[data-testid=field-relationship]", "[data-testid=completion-pct]", "[data-testid=popularity-card]"]}
+    ],
+    "design_issues": [
+      {"screen": "Settings", "issues": ["The 'Manage Premium' row and the Legal information rows have no horizontal padding: text sits against the card border, unlike the other rows (px-4).", "Gender uses a native <select> and Date of birth a native date input instead of shadcn Select/Calendar (same on the Landing sign-up form)."]},
+      {"screen": "Landing", "issues": ["The 'Lovreski' brand appears twice (logo text plus a large heading directly below it)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_english_primary_iter56.py", "/app/test_reports/pytest/iter56.xml"],
+  "action_items": [
+    "Make hardcoded English UI strings translatable for non-English languages (move them to I18N_BASE_EN/RU keys plus t(), or extend the DOM translator to Latin text when lang!='en'). Start with ProfilePage (FieldRow labels, stats cards, section titles).",
+    "Use a shared formatApiError(detail) helper wherever err.response.data.detail is passed to a toast or rendered, so a 422 array never crashes React. Landing.jsx is already fixed.",
+    "Update the /api/i18n/translate-batch prompt so it no longer assumes Russian source strings.",
+    "Chat header avatar initial: use the transliterated name.",
+    "Add px-4 to the Settings 'Manage Premium' and legal rows."
+  ],
+  "critical_code_review_comments": [
+    "i18n.jsx: the DOM auto-translator's RU regex (/[\\u0400-\\u04FF]/) is now the only route for hardcoded text, but the hardcoded text is English, so the translator has nothing to do in non-ru languages.",
+    "i18n.jsx: the comment on line 1 still says 'Loads Russian base'.",
+    "Landing.jsx: the password input has no minLength=6, so the HTML5 check does not catch a short password before submit (the backend rejects it with 422)."
+  ],
+  "updated_files": ["/app/frontend/src/pages/Landing.jsx", "/app/backend/tests/test_english_primary_iter56.py"],
+  "success_rate": {"backend": "100% (9/9)", "frontend": "~92% (the register crash was fixed; translation gap in non-English languages remains)"},
+  "seed_data_creation": "Created TEST_Neo (test_45138262@example.com) via the UI and then deleted it by email. Sent the chat message 'TEST_ hello from iter56' from match_a to match_b and deleted it from messages. My profile sheet test accidentally set testuser1 gender=prefer_not and alcohol=Drink; I restored them to gender=male and unset alcohol (the earlier state). Restored match_a language_pref=ru (its original value) and testuser1 language_pref=en, as requested.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "testuser1 language_pref=en; match_a/match_b=ru. To switch language, use JS click on [data-testid=settings-language-row] and then [data-testid=lang-xx]. In option sheets, avoid clicking generic '*close*' selectors: that picked options and saved data. The like flow on testuser1 shows the English gate dialog because the profile is incomplete (42%). /api/discover/feed is the feed endpoint. To check the translation gap, open /profile in de.",
+  "rca of the issue": "Register crash: the backend returns 422 {detail:[{type,loc,msg,...}]}. Landing.jsx set msg = detail and called toast.error(msg); sonner renders it as a React child and throws. Reproduce: Sign up with a valid email and the password '12'. Fixed by mapping array details to strings."
+}

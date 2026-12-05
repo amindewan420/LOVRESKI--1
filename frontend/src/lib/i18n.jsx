@@ -109,6 +109,7 @@ export function I18nProvider({ children }) {
   const [strings, setStrings] = useState({});
   const [loading, setLoading] = useState(false);
   const userSyncedRef = useRef(false);
+  const knownRef = useRef(new Set());
 
   const loadSeq = useRef(0);
   const load = useCallback(async (code) => {
@@ -163,8 +164,11 @@ export function I18nProvider({ children }) {
   // any elements marked `data-no-translate`. Uses a MutationObserver to
   // handle React re-renders.
   useEffect(() => {
-    if (lang === "ru") return;
-    const RU = /[\u0400-\u04FF]/;
+    // English is the source language: anything hardcoded (English) or user-visible Cyrillic gets translated.
+    if (lang === "en") return;
+    const LETTERS = /\p{L}{2,}/u;
+    const I18N_KEY = /^[a-z0-9_]+(\.[a-z0-9_]+)+$/i;
+    const needs = (v) => knownRef.current.size > 0 && LETTERS.test(v) && !I18N_KEY.test(v.trim()) && !knownRef.current.has(v.trim()) && !window.location.pathname.startsWith("/admin");
     const seenTextNodes = new WeakSet();
     const seenAttrs = new WeakMap();          // element -> Set(attr-names seen)
     const originals = new WeakMap();          // element -> { attr: original }
@@ -207,6 +211,8 @@ export function I18nProvider({ children }) {
             node.setAttribute(attr, translated);
           } else {
             if (node.nodeType === 3) {
+              // React may have re-rendered this node with new text meanwhile — don't clobber it
+              if ((node.nodeValue || "").trim() !== text) { seenTextNodes.delete(node); continue; }
               // Preserve leading/trailing whitespace of original nodeValue
               const raw = node.nodeValue || "";
               const l = raw.match(/^\s*/)?.[0] || "";
@@ -248,7 +254,7 @@ export function I18nProvider({ children }) {
       if (disposed) return;
       // Text nodes
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-        acceptNode: (n) => (n.nodeValue && RU.test(n.nodeValue) && !seenTextNodes.has(n) && !inSkipZone(n))
+        acceptNode: (n) => (n.nodeValue && needs(n.nodeValue) && !seenTextNodes.has(n) && !inSkipZone(n))
           ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
       });
       let node;
@@ -264,7 +270,7 @@ export function I18nProvider({ children }) {
         const seen = seenAttrs.get(el) || new Set();
         for (const attr of ["placeholder", "title", "aria-label", "alt"]) {
           const v = el.getAttribute(attr);
-          if (v && RU.test(v) && !seen.has(attr)) {
+          if (v && needs(v) && !seen.has(attr)) {
             seen.add(attr);
             enqueue(v.trim(), el, attr);
           }
@@ -288,6 +294,8 @@ export function I18nProvider({ children }) {
       if (flushTimer) clearTimeout(flushTimer);
     };
   }, [lang]);
+
+  knownRef.current = useMemo(() => new Set(Object.values(strings)), [strings]);
 
   const t = useCallback((key, vars) => {
     let v = strings[key] ?? key;

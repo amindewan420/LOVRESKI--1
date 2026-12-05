@@ -216,3 +216,4 @@ Currently on Emergent (React + FastAPI + MongoDB). For amvera.cloud deployment, 
 - backend/i18n_base_en.py I18N_BASE_EN = primary dict; server.I18N_BASE_RU = Russian (secondary); /api/i18n/en returns EN base, /ru returns RU over EN, others translated from EN (cached i18n_cache by version hash of both)
 - ADD EVERY NEW UI KEY TO BOTH I18N_BASE_EN and I18N_BASE_RU (I18N_EN_OVERRIDES removed)
 - Demo seed + existing demo users converted to English (startup migrate_demo_to_english, idempotent)
+- DOM auto-translator now translates any non-dictionary text (English source) when lang != en; skips admin pages, i18n keys, dictionary values; api.js normalizes 422 array detail to string (raw list in data.errors)
